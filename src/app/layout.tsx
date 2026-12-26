@@ -49,8 +49,27 @@ export default async function RootLayout({
           id="mendoshop-color-mode"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html:
-              "try { document.documentElement.dataset.theme = localStorage.getItem('mendoshop-color-mode') === 'light' ? 'light' : 'dark' } catch {}",
+            __html: `
+              (() => {
+                const storageKey = 'mendoshop-color-mode'
+                try {
+                  document.documentElement.dataset.theme = localStorage.getItem(storageKey) === 'light' ? 'light' : 'dark'
+                } catch {
+                  document.documentElement.dataset.theme = 'dark'
+                }
+
+                document.addEventListener('click', (event) => {
+                  const target = event.target
+                  if (!(target instanceof Element) || !target.closest('.theme-toggle')) return
+
+                  const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+                  document.documentElement.dataset.theme = nextTheme
+                  try {
+                    localStorage.setItem(storageKey, nextTheme)
+                  } catch {}
+                })
+              })()
+            `,
           }}
         />
         <SiteSidebar {...sessionNav} />

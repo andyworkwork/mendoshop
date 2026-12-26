@@ -225,6 +225,18 @@ html[data-theme='light'] .theme-toggle {
   background-color: #e9e2d5;
 }
 
+.theme-toggle__moon {
+  display: none;
+}
+
+html[data-theme='light'] .theme-toggle__sun {
+  display: none;
+}
+
+html[data-theme='light'] .theme-toggle__moon {
+  display: inline;
+}
+
 html[data-theme='light'] .site-header-bar .caps-nav-btn--active-glass {
   color: #777166;
   border-color: transparent;
