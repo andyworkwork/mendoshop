@@ -46,16 +46,16 @@ export function SiteSidebar({
 
   return (
     <aside className={`site-global-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-800 bg-zinc-950/95 p-2 text-zinc-100 shadow-xl backdrop-blur-xl transition-[width] duration-200 sm:p-3 ${expanded ? 'w-60' : 'w-[4.5rem]'}`}>
-      <div className={`flex min-h-[5.5rem] items-center border-b border-zinc-800 pb-3 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-2'}`}>
+      <div className={`flex min-h-[4.75rem] items-center border-b border-zinc-800 pb-2 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-1'}`}>
         <MendoshopLogoLink size={40} priority className="h-10 w-10 shrink-0" />
         {shopName && <p title={shopName} className={`font-semibold text-zinc-100 ${expanded ? 'truncate text-sm' : 'line-clamp-2 max-w-full text-center text-[10px] leading-tight'}`}>{shopName}</p>}
       </div>
 
-      <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} className={`site-sidebar-toggle mt-3 flex h-10 items-center rounded-xl text-zinc-400 hover:bg-white/5 hover:text-zinc-100 ${expanded ? 'justify-end px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
-        <span aria-hidden>{expanded ? '‹' : '›'}</span>
+      <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} className={`site-sidebar-toggle mt-2 flex h-9 items-center rounded-xl text-zinc-300 hover:bg-white/10 hover:text-white ${expanded ? 'justify-end px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-5 w-5 transition-transform ${expanded ? '' : 'rotate-180'}`}><path d="m14 18-6-6 6-6" /><path d="M20 12H8" /></svg>
       </button>
 
-      <nav className="mt-3 space-y-1" aria-label="Navegación principal">
+      <nav className="mt-2 space-y-0.5" aria-label="Navegación principal">
         {links.map((item) => {
           const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`))
           return (
@@ -67,16 +67,16 @@ export function SiteSidebar({
         })}
       </nav>
 
-      <div className={`mt-auto space-y-1 border-t border-zinc-800 pt-3 ${expanded ? '' : 'flex flex-col items-center'}`}>
-        <div className={`flex ${expanded ? 'items-center justify-between px-3' : 'justify-center'}`} title="Cambiar tema">
-          <ThemeToggle />
-          {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
-        </div>
+      <div className={`mt-auto space-y-0.5 border-t border-zinc-800 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
         {hasShop && <Link href="/dashboard" title={expanded ? undefined : 'Mi tienda'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="shop" />{expanded && <span>Mi tienda</span>}</Link>}
         {admin && <Link href="/admin" title={expanded ? undefined : 'Administración'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="admin" />{expanded && <span>Administración</span>}</Link>}
         {loggedIn ? (
           <>
             {!hasShop && <Link href="/registro" title={expanded ? undefined : 'Crear mi tienda'} className={`site-sidebar-link site-sidebar-link--cta ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="create" />{expanded && <span>Crear mi tienda</span>}</Link>}
+            <div className={`flex min-h-10 items-center ${expanded ? 'justify-between px-3' : 'justify-center'}`} title="Cambiar tema">
+              <ThemeToggle />
+              {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
+            </div>
             <form action={signOutAction}>
               <button type="submit" title={expanded ? undefined : 'Salir'} className={`site-sidebar-link w-full ${expanded ? 'text-left' : 'justify-center px-0'}`}><SidebarIcon name="login" />{expanded && <span>Salir</span>}</button>
             </form>
@@ -84,6 +84,10 @@ export function SiteSidebar({
         ) : (
           <>
             <Link href="/login" title={expanded ? undefined : 'Entrar'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="login" />{expanded && <span>Entrar</span>}</Link>
+            <div className={`flex min-h-10 items-center ${expanded ? 'justify-between px-3' : 'justify-center'}`} title="Cambiar tema">
+              <ThemeToggle />
+              {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
+            </div>
             <Link href="/registro" title={expanded ? undefined : 'Crear mi tienda'} className={`site-sidebar-link site-sidebar-link--cta ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="create" />{expanded && <span>Crear mi tienda</span>}</Link>
           </>
         )}

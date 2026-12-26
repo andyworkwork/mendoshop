@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { MendoshopLogoLink } from '@/components/mendoshop-logo'
 import { signOutAction } from '@/app/actions/shop'
 import { shopPublicUrl } from '@/lib/publicUrl'
+import { ThemeToggle } from '@/components/theme-toggle'
 import type { ShopRow } from '@/types/shop'
 
 const links = [
@@ -54,18 +55,18 @@ export function DashboardShell({
   return (
     <div className="dashboard-page-bg min-h-screen">
       <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-30 flex flex-col border-r border-zinc-800 bg-zinc-950 p-2 transition-[width] duration-200 sm:p-3 ${sidebarWidth}`}>
-        <div className={`flex min-h-[5.25rem] items-center border-b border-zinc-800 pb-3 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-2'}`}>
+        <div className={`flex min-h-[4.75rem] items-center border-b border-zinc-800 pb-2 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-1'}`}>
           <MendoshopLogoLink size={40} className="h-10 w-10 shrink-0" />
           <div className={`min-w-0 ${expanded ? '' : 'max-w-full text-center'}`} title={shop.name}>
             {expanded && <p className="text-xs text-zinc-500">Tu tienda</p>}
             <p className={`font-semibold text-zinc-100 ${expanded ? 'truncate text-sm' : 'line-clamp-2 text-[10px] leading-tight'}`}>{shop.name}</p>
           </div>
         </div>
-        <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} className={`dashboard-sidebar-toggle mt-3 flex h-10 items-center rounded-xl text-zinc-400 hover:bg-white/5 hover:text-zinc-100 ${expanded ? 'justify-end px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
-          <span aria-hidden>{expanded ? '‹' : '›'}</span>
+        <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} className={`dashboard-sidebar-toggle mt-2 flex h-9 items-center rounded-xl text-zinc-300 hover:bg-white/10 hover:text-white ${expanded ? 'justify-end px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-5 w-5 transition-transform ${expanded ? '' : 'rotate-180'}`}><path d="m14 18-6-6 6-6" /><path d="M20 12H8" /></svg>
         </button>
-        {expanded && <p className="mb-2 mt-3 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Administrar</p>}
-        <nav className="space-y-1" aria-label="Secciones del panel">
+        {expanded && <p className="mb-1 mt-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Administrar</p>}
+        <nav className="space-y-0.5" aria-label="Secciones del panel">
           {links.map((l) => {
             const active = isNavActive(pathname, l.href)
             return (
@@ -82,7 +83,7 @@ export function DashboardShell({
             )
           })}
         </nav>
-        <div className={`mt-auto space-y-1 border-t border-zinc-800 pt-4 ${expanded ? '' : 'flex flex-col items-center'}`}>
+        <div className={`mt-auto space-y-0.5 border-t border-zinc-800 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
           <a href={vitrinaUrl} target="_blank" rel="noopener noreferrer" title={expanded ? undefined : 'Ver mi tienda'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}>
             <span className="flex h-[18px] w-[18px] items-center justify-center text-base" aria-hidden>↗</span>
             {expanded && <span>Ver mi tienda</span>}
@@ -93,6 +94,10 @@ export function DashboardShell({
           </Link>
           {platformAdmin && <Link href="/admin" title={expanded ? undefined : 'Panel admin'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><span aria-hidden>⚙</span>{expanded && <span>Panel admin</span>}</Link>}
           {expanded && <div className="truncate px-3 pb-2 pt-3 text-xs text-zinc-500">{userEmail}</div>}
+          <div className={`flex min-h-10 items-center ${expanded ? 'justify-between px-3' : 'justify-center'}`} title="Cambiar tema">
+            <ThemeToggle />
+            {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
+          </div>
           <form action={signOutAction}>
             <button type="submit" title={expanded ? undefined : 'Salir'} className={`dashboard-sidebar-link w-full text-left ${expanded ? '' : 'justify-center px-0'}`}>{expanded ? 'Salir' : '↪'}</button>
           </form>
