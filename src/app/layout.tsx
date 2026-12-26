@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Oswald } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif, Oswald } from 'next/font/google'
+import Script from 'next/script'
 import { AppProviders } from './providers'
 import { SITE_METADATA } from '@/lib/seo'
 import './globals.css'
@@ -20,6 +21,12 @@ const capsNavFont = Oswald({
   weight: ['500', '600'],
 })
 
+const productNameFont = Instrument_Serif({
+  subsets: ['latin'],
+  variable: '--font-instrument-serif',
+  weight: '400',
+})
+
 export const metadata: Metadata = SITE_METADATA
 
 export default function RootLayout({
@@ -30,18 +37,18 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${capsNavFont.variable} h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${capsNavFont.variable} ${productNameFont.variable} h-full`}
       suppressHydrationWarning
     >
-      <head>
-        <script
+      <body className="min-h-full font-sans">
+        <Script
+          id="mendoshop-color-mode"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html:
               "try { document.documentElement.dataset.theme = localStorage.getItem('mendoshop-color-mode') === 'light' ? 'light' : 'dark' } catch {}",
           }}
         />
-      </head>
-      <body className="min-h-full font-sans">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

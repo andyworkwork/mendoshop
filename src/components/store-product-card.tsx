@@ -62,6 +62,9 @@ export function StoreProductCard({
       className={`${cardClass}${className ? ` ${className}` : ''}`}
       style={{ ['--shop-product-frame' as string]: frameVar }}
     >
+      <div className="store-product-card__heading">
+        <p className="store-product-card__caption-name">{p.name}</p>
+      </div>
       <div className="relative">
         <button
           type="button"
@@ -90,10 +93,7 @@ export function StoreProductCard({
         )}
       </div>
       <div className="store-product-card__body">
-        <div>
-          <p className="store-product-card__caption-name">{p.name}</p>
-          <p className="store-product-card__caption-price">{formatMoneyArs(Number(p.price))}</p>
-        </div>
+        <p className="store-product-card__caption-price">{formatMoneyArs(Number(p.price))}</p>
         {!isEdit &&
           (inStock ? (
             <button

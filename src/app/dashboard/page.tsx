@@ -53,7 +53,7 @@ export default async function DashboardHomePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="dashboard-home space-y-6">
       <PlanExpiryBanner shop={shop} />
       <ShopPlanGrantNotices grants={planGrants} />
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -102,29 +102,32 @@ export default async function DashboardHomePage() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <article className="card">
-          <p className="text-sm text-zinc-500">Plan</p>
-          <p className="text-lg font-semibold">{planLabel(shop.plan)}</p>
-        </article>
-        <article className="card">
-          <p className="text-sm text-zinc-500">Productos</p>
-          <p className="text-lg font-semibold">{products}</p>
-        </article>
-        <article className="card">
-          <p className="text-sm text-zinc-500">Visitas (total)</p>
-          {planHasViewCount(shop.plan) ? (
+      <section aria-label="Resumen de la tienda">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-zinc-500">Resumen</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <article className="card">
+            <p className="text-sm text-zinc-500">Plan</p>
+            <p className="text-lg font-semibold">{planLabel(shop.plan)}</p>
+          </article>
+          <article className="card">
+            <p className="text-sm text-zinc-500">Productos</p>
+            <p className="text-lg font-semibold">{products}</p>
+          </article>
+          <article className="card">
+            <p className="text-sm text-zinc-500">Visitas (total)</p>
+            {planHasViewCount(shop.plan) ? (
             <p className="text-lg font-semibold">{shop.view_count}</p>
-          ) : (
-            <p className="text-sm text-zinc-400">
-              Plan Pro{' '}
-              <Link href="/precios" className="text-brand-accent underline">
-                Ver planes
-              </Link>
-            </p>
-          )}
-        </article>
-      </div>
+            ) : (
+              <p className="text-sm text-zinc-400">
+                Plan Pro{' '}
+                <Link href="/precios" className="text-brand-accent underline">
+                  Ver planes
+                </Link>
+              </p>
+            )}
+          </article>
+        </div>
+      </section>
 
       <DashboardProStats shop={shop} />
     </div>
