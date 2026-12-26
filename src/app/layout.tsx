@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono, Instrument_Serif, Oswald } from 'next/font/google'
 import Script from 'next/script'
 import { AppProviders } from './providers'
+import { SiteSidebar } from '@/components/site-sidebar'
+import { getSessionNavState } from '@/lib/session-nav'
 import { SITE_METADATA } from '@/lib/seo'
 import './globals.css'
 
@@ -29,11 +31,13 @@ const productNameFont = Instrument_Serif({
 
 export const metadata: Metadata = SITE_METADATA
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const sessionNav = await getSessionNavState()
+
   return (
     <html
       lang="es"
@@ -49,6 +53,7 @@ export default function RootLayout({
               "try { document.documentElement.dataset.theme = localStorage.getItem('mendoshop-color-mode') === 'light' ? 'light' : 'dark' } catch {}",
           }}
         />
+        <SiteSidebar {...sessionNav} />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

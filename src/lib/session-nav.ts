@@ -6,6 +6,7 @@ export type SessionNavState = {
   loggedIn: boolean
   hasShop: boolean
   admin: boolean
+  shopName: string | null
 }
 
 export async function getSessionNavState(): Promise<SessionNavState> {
@@ -15,7 +16,7 @@ export async function getSessionNavState(): Promise<SessionNavState> {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    return { loggedIn: false, hasShop: false, admin: false }
+    return { loggedIn: false, hasShop: false, admin: false, shopName: null }
   }
 
   const shops = await fetchUserShops(supabase)
@@ -25,5 +26,6 @@ export async function getSessionNavState(): Promise<SessionNavState> {
     loggedIn: true,
     hasShop: shops.length > 0,
     admin,
+    shopName: shops[0]?.name ?? null,
   }
 }

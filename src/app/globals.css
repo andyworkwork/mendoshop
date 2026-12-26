@@ -72,6 +72,46 @@ html[data-theme='light'] .site-header-bar {
   color: #292722;
 }
 
+body:has(.site-global-sidebar) {
+  padding-left: 4.5rem;
+}
+
+.site-sidebar-toggle {
+  width: 100%;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.site-sidebar-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  color: #a1a1aa;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.site-sidebar-link:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fafafa;
+}
+
+.site-sidebar-link--active,
+.site-sidebar-link--active:hover {
+  background: color-mix(in srgb, var(--brand-orange) 14%, #18181b);
+  color: var(--brand-orange);
+}
+
+.site-sidebar-link--cta,
+.site-sidebar-link--cta:hover {
+  background: var(--brand-orange);
+  color: #1c1917;
+}
+
 html[data-theme='light'] header:has(.site-header-bar) {
   border-color: #d9d0c1;
   background-color: #faf7f0;
@@ -435,6 +475,45 @@ html[data-theme='light'] .promo-benefits > div:last-child {
 html[data-theme='light'] .dashboard-sidebar {
   border-color: #d9d0c1;
   background-color: #faf7f0;
+}
+
+html[data-theme='light'] .site-global-sidebar {
+  border-color: #d9d0c1;
+  background-color: #faf7f0;
+}
+
+html[data-theme='light'] .site-sidebar-link {
+  color: #777166;
+}
+
+html[data-theme='light'] .site-sidebar-link:hover,
+html[data-theme='light'] .site-sidebar-toggle:hover {
+  background-color: #e9e2d5;
+  color: #292722;
+}
+
+html[data-theme='light'] .site-sidebar-link--active,
+html[data-theme='light'] .site-sidebar-link--active:hover {
+  background-color: #e9e2d5;
+  color: #c78318;
+}
+
+html[data-theme='light'] .site-sidebar-link--cta,
+html[data-theme='light'] .site-sidebar-link--cta:hover {
+  background-color: #e99b20;
+  color: #292722;
+}
+
+html[data-theme='light'] .site-global-sidebar .border-zinc-800 {
+  border-color: #d9d0c1;
+}
+
+html[data-theme='light'] .site-global-sidebar .text-zinc-100 {
+  color: #292722;
+}
+
+html[data-theme='light'] .site-global-sidebar .text-zinc-400 {
+  color: #777166;
 }
 
 html[data-theme='light'] .dashboard-sidebar-link {
