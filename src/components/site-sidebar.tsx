@@ -50,9 +50,7 @@ export function SiteSidebar({
       </div>
 
       <details className="site-sidebar-disclosure mt-2">
-        <summary aria-controls="site-sidebar-navigation" className="site-sidebar-toggle flex h-10 cursor-pointer list-none items-center rounded-xl border border-zinc-800 bg-white/[0.03] text-zinc-300 hover:bg-white/10 hover:text-white">
-          <span className="site-sidebar-open-label text-xs font-medium text-zinc-400">Expandir menú</span>
-          <span className="site-sidebar-close-label text-xs font-medium text-zinc-400">Contraer menú</span>
+        <summary aria-label="Navegación lateral" aria-controls="site-sidebar-navigation" title="Mostrar u ocultar menú" className="site-sidebar-toggle flex h-10 cursor-pointer list-none items-center rounded-xl border border-zinc-800 bg-white/[0.03] text-zinc-300 hover:bg-white/10 hover:text-white">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="site-sidebar-toggle-icon h-5 w-5 transition-transform duration-200"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16m4-8h5m-3-2 3 2-3 2" /></svg>
         </summary>
       </details>

@@ -130,27 +130,17 @@ body:has(.site-global-sidebar .site-sidebar-disclosure[open]) {
   content: '';
 }
 
-.site-sidebar-close-label,
 .site-sidebar-item-label {
   display: none;
 }
 
-.site-sidebar-open-label {
-  display: inline;
-}
-
-.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-open-label {
-  display: none;
-}
-
-.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-close-label,
 .site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-item-label {
   display: inline;
 }
 
 .site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-toggle {
-  justify-content: space-between;
-  padding-inline: 0.75rem;
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .site-sidebar-toggle-icon {
@@ -339,16 +329,11 @@ html[data-theme='light'] .promo-benefits > div:last-child {
   content: '';
 }
 
-.dashboard-sidebar-close-label,
 .dashboard-sidebar-item-label,
 .dashboard-sidebar-brand-caption,
 .dashboard-sidebar-section-label,
 .dashboard-sidebar-user-email {
   display: none;
-}
-
-.dashboard-sidebar-open-label {
-  display: inline;
 }
 
 .dashboard-sidebar-toggle-icon {
@@ -363,11 +348,6 @@ html[data-theme='light'] .promo-benefits > div:last-child {
   padding-left: 16rem;
 }
 
-.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-open-label {
-  display: none;
-}
-
-.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-close-label,
 .dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-item-label,
 .dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-section-label,
 .dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-user-email {
@@ -375,8 +355,8 @@ html[data-theme='light'] .promo-benefits > div:last-child {
 }
 
 .dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-toggle {
-  justify-content: space-between;
-  padding-inline: 0.75rem;
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-toggle-icon {
