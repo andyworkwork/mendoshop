@@ -9,10 +9,11 @@ import type { ShopDirectoryEntry } from '@/lib/public-directory-shops'
 export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
   if (shops.length === 0) {
     return (
-      <p className="text-center text-zinc-500">
-        Todavía no hay tiendas publicadas. ¡Sé la primera en{' '}
-        <Link href="/registro" className="text-brand-accent underline">crear la tuya</Link>!
-      </p>
+      <div className="card py-12 text-center">
+        <p className="font-semibold">Todavía no hay tiendas publicadas</p>
+        <p className="mt-1 text-zinc-400">La primera puede ser la tuya.</p>
+        <Link href="/registro" className="btn-primary mt-5">Crear mi tienda</Link>
+      </div>
     )
   }
 
@@ -41,13 +42,12 @@ function ShopDirectoryCard({ shop }: { shop: ShopDirectoryEntry }) {
         return
       }
       setRating(value)
-      setMessage('¡Gracias por calificar!')
+      setMessage('Gracias por calificar.')
     })
   }
 
   return (
     <article className="shop-profile-card">
-      <div className="shop-profile-card__content">
         <header className="shop-profile-card__identity">
           <div className="shop-profile-card__avatar" style={{ backgroundColor: shop.theme.primary }}>
             {logoUrl ? (
@@ -61,36 +61,28 @@ function ShopDirectoryCard({ shop }: { shop: ShopDirectoryEntry }) {
             <h3 className="shop-profile-card__name">{shop.name}</h3>
             <p className="shop-profile-card__category">{shop.category_label || 'Tienda Mendoshop'}</p>
           </div>
-          <Link href={`/tienda/${shop.slug}`} className="shop-profile-card__arrow" aria-label={`Abrir tienda ${shop.name}`} title="Abrir tienda">↗</Link>
         </header>
 
         <p className="shop-profile-card__description">
           {shop.description || 'Conocé sus productos y descubrí todo lo que esta tienda tiene para vos.'}
         </p>
 
-        <div className="shop-profile-card__stats" aria-label="Datos de la tienda">
-          <div>
-            <span>Visitas</span>
-            <strong>{shop.view_count.toLocaleString('es-AR')}</strong>
-          </div>
-          <div>
-            <span>Rubro</span>
-            <strong className="shop-profile-card__stat-category">{shop.category_label || 'General'}</strong>
-          </div>
-          <div>
-            <span>Valoración</span>
-            <strong className="shop-profile-card__rating-value"><span aria-hidden>★</span> {average ? average.toFixed(1) : '—'}</strong>
-          </div>
-        </div>
+        <p className="shop-profile-card__stats">
+          <span><strong>{shop.view_count.toLocaleString('es-AR')}</strong> visitas</span>
+          {average ? (
+            <span className="shop-profile-card__rating-value"><svg className="h-4 w-4 align-[-2px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9 2.9-6Z" /></svg> <strong>{average.toFixed(1)}</strong></span>
+          ) : null}
+        </p>
 
         <div className="shop-profile-card__actions">
-          <Link href={`/tienda/${shop.slug}`} className="shop-profile-card__primary-action">Ver tienda</Link>
-          <a href={`https://wa.me/${shop.whatsapp_e164}`} target="_blank" rel="noopener noreferrer" className="shop-profile-card__secondary-action">WhatsApp</a>
+          <Link href={`/tienda/${shop.slug}`} className="btn-primary">Ver tienda</Link>
+          <a href={`https://wa.me/${shop.whatsapp_e164}`} target="_blank" rel="noopener noreferrer" className="btn-neutral">WhatsApp</a>
         </div>
 
         <div className="shop-profile-card__rating">
           <div className="shop-profile-card__rating-summary">
-            <span>{count ? `${count} ${count === 1 ? 'calificación' : 'calificaciones'}` : 'Sé la primera persona en calificar'}</span>
+            <span>{count ? `${count} ${count === 1 ? 'calificación' : 'calificaciones'}` : 'Sin calificaciones'}</span>
+            {!canRate && <span className="shop-profile-card__login block"><Link href="/login?next=%2F%23tiendas">Iniciá sesión para calificar</Link></span>}
             {message && <span role="status" className="shop-profile-card__message">{message}</span>}
           </div>
           <div className="flex shrink-0" role="group" aria-label={`Calificar ${shop.name} de 1 a 5 estrellas`}>
@@ -104,12 +96,10 @@ function ShopDirectoryCard({ shop }: { shop: ShopDirectoryEntry }) {
                 aria-pressed={rating === value}
                 title={rating ? 'Cambiar mi calificación' : 'Calificar tienda'}
                 className={`shop-profile-card__star ${rating >= value ? 'is-selected' : ''}`}
-              >★</button>
+              ><svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9 2.9-6Z" /></svg></button>
             ))}
           </div>
         </div>
-        {!canRate && <p className="shop-profile-card__login"><Link href="/login?next=%2F%23tiendas">Iniciá sesión para calificar</Link></p>}
-      </div>
     </article>
   )
 }

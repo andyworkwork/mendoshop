@@ -40,7 +40,10 @@ export async function fetchCategoriesWithNested(
       .order('name'),
   ])
 
-  if (catRes.error || !catRes.data?.length) return []
+  // Un fallo de lectura no es un catálogo vacío: quien llama decide qué mostrar.
+  if (catRes.error) throw new Error(`No se pudieron leer las categorías: ${catRes.error.message}`)
+  if (prodRes.error) throw new Error(`No se pudieron leer los productos: ${prodRes.error.message}`)
+  if (!catRes.data?.length) return []
 
   const cats = catRes.data as Pick<CategoryRow, 'id' | 'name' | 'sort_order' | 'icon'>[]
 

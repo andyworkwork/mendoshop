@@ -10,55 +10,27 @@ const year = new Date().getFullYear()
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer relative z-10 border-t border-white/10 bg-black/45 px-4 py-10 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
-        <div className="space-y-1">
-          <p className="text-base font-semibold tracking-wide text-white">Mendoshop</p>
-          <p className="text-sm text-zinc-400">Tiendas online para emprendedores de Mendoza</p>
-        </div>
-
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="site-footer__wa inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-95"
-        >
-          <WhatsAppIcon />
-          Contacto por WhatsApp
-        </a>
-
-        <nav className="flex flex-wrap items-center justify-center gap-2 text-sm sm:gap-3">
-          <Link
-            href="/registro"
-            className="rounded-lg px-3 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
-          >
-            Crear mi tienda
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-lg px-3 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
-          >
-            Iniciar sesión
-          </Link>
-          <Link
-            href="/privacidad"
-            className="rounded-lg px-3 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
-          >
-            Privacidad
-          </Link>
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg px-3 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-white"
-          >
-            Soporte
+    <footer className="relative z-10 border-t border-zinc-800 px-4 py-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <p className="text-lg font-semibold tracking-tight">Mendoshop</p>
+            <p className="mt-1 text-zinc-400">Tiendas online para emprendedores de Mendoza</p>
+          </div>
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
+            <WhatsAppIcon />
+            Contacto por WhatsApp
           </a>
-        </nav>
-
-        <p className="max-w-md text-xs leading-relaxed text-zinc-500">
-          © {year} Mendoshop. Todos los derechos reservados.
-        </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-zinc-800 pt-5">
+          <nav className="-ml-3.5 flex flex-wrap" aria-label="Pie de página">
+          <Link href="/registro" className="caps-nav-btn">Crear mi tienda</Link>
+          <Link href="/login" className="caps-nav-btn">Iniciar sesión</Link>
+          <Link href="/privacidad" className="caps-nav-btn">Privacidad</Link>
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="caps-nav-btn">Soporte</a>
+          </nav>
+          <p className="text-sm text-zinc-400">© {year} Mendoshop. Todos los derechos reservados.</p>
+        </div>
       </div>
     </footer>
   )

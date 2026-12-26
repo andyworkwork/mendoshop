@@ -118,7 +118,7 @@ export function AdminChangeShopUrlDialog({
                 type="button"
                 onClick={handleClose}
                 disabled={pending}
-                className="rounded-xl border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800"
+                className="btn-neutral"
               >
                 Cancelar
               </button>
@@ -154,7 +154,7 @@ export function AdminChangeShopUrlDialog({
                   setShowConfirm(false)
                   setError(null)
                 }}
-                className="rounded-xl border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800"
+                className="btn-neutral"
               >
                 Volver
               </button>

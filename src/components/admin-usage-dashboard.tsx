@@ -121,7 +121,7 @@ export function AdminUsageDashboard({ report }: { report: InfraUsageReport }) {
             href={report.vercelDashboardUsageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl border border-zinc-600 px-4 py-2 text-sm font-semibold text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Uso en Vercel (bandwidth)
           </a>

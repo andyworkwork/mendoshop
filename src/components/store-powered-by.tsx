@@ -11,16 +11,16 @@ export function StorePoweredBy({ shop }: { shop: ShopRow }) {
 
   return (
     <div className="py-4 text-center">
-      <p className="text-xs text-zinc-500">
+      <p className="store-vitrina-title-text text-sm">
         Tienda creada con{' '}
         <Link
           href={href}
-          className="font-medium text-brand-accent underline-offset-2 hover:underline"
+          className="font-semibold underline underline-offset-2"
         >
           Mendoshop
         </Link>
-        {' — '}
-        <Link href={href} className="text-zinc-400 hover:text-zinc-200">
+        {'. '}
+        <Link href={href} className="underline underline-offset-2">
           Creá la tuya gratis
         </Link>
       </p>

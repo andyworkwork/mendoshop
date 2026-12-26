@@ -7,10 +7,10 @@ export async function HomeHeroCta() {
   if (loggedIn && hasShop) {
     return (
       <div className="home-hero-actions mt-8 flex w-full max-w-xl flex-wrap items-center gap-3">
-        <Link href="/dashboard" className="btn-primary min-w-[200px] px-6 py-3 text-base">
+        <Link href="/dashboard" className="btn-primary px-6 py-3">
           Ir a mi tienda
         </Link>
-        <Link href="#tiendas" className="btn-secondary-outline min-w-[200px]">
+        <Link href="#tiendas" className="btn-secondary-outline">
           Ver tiendas
         </Link>
       </div>
@@ -19,10 +19,10 @@ export async function HomeHeroCta() {
 
   return (
     <div className="home-hero-actions mt-8 flex w-full max-w-xl flex-wrap items-center gap-3">
-      <Link href="/registro" className="btn-primary min-w-[200px] px-6 py-3 text-base">
+      <Link href="/registro" className="btn-primary px-6 py-3">
         Crear mi tienda gratis
       </Link>
-      <Link href="#tiendas" className="btn-secondary-outline min-w-[200px]">
+      <Link href="#tiendas" className="btn-secondary-outline">
         Ver tiendas
       </Link>
       <Link href="/precios" className="home-hero-prices-link">Ver precios</Link>

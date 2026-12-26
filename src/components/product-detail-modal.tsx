@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useDialogFocus } from '@/hooks/use-dialog-focus'
 import { formatMoneyArs } from '@/lib/format'
 import { getProductImageUrl } from '@/lib/product-images'
 import { imageFocusStyle } from '@/lib/image-focus'
@@ -38,16 +39,13 @@ export function ProductDetailModal({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
+  }, [open])
+
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose)
 
   if (!open) return null
 
@@ -60,7 +58,8 @@ export function ProductDetailModal({
         onClick={onClose}
       />
       <div
-        className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-zinc-700 bg-zinc-950 shadow-2xl sm:rounded-2xl"
+        ref={dialogRef}
+        className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-zinc-700 bg-zinc-950 shadow-2xl sm:rounded-2xl"
         style={{ ['--shop-product-frame' as string]: frameVar }}
         role="dialog"
         aria-modal="true"
@@ -73,10 +72,10 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white"
             aria-label="Cerrar"
           >
-            ✕
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
         <div className="overflow-y-auto">

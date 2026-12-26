@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { CheckIcon } from '@/components/check-icon'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
@@ -13,44 +14,33 @@ export default function PreciosPage() {
         <SiteHeader />
       </div>
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-12 pb-24">
-        <h1 className="hero-text-shadow text-3xl font-bold">Planes y precios</h1>
-        <p className="mt-3 text-lg text-zinc-200">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Planes y precios</h1>
+        <p className="mt-4 max-w-xl text-lg text-zinc-400">
           Tu tienda online con catálogo, fotos y pedidos por WhatsApp. Empezá con 7 días gratis.
         </p>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {(['basic', 'pro'] as const).map((key) => {
             const meta = CHECKOUT_PRODUCTS[key]
-            const limits = PLAN_LIMITS[key]
             return (
-              <article key={key} className="card border-brand/30 space-y-4">
+              <article key={key} className={`card flex flex-col gap-5 sm:p-7 ${key === 'pro' ? 'border-brand/60' : ''}`}>
                 <div>
-                  <h2 className="text-xl font-bold text-brand">{meta.name}</h2>
+                  <h2 className="text-xl font-semibold">{meta.name}</h2>
                   <p className="text-sm text-zinc-400">{meta.summary}</p>
                 </div>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-4xl font-semibold tracking-tight tabular-nums">
                   {formatMoneyArs(meta.priceArs)}
                   <span className="text-base font-normal text-zinc-400"> / {meta.daysAdded} días</span>
                 </p>
-                <ul className="space-y-2 text-sm text-zinc-300">
+                <ul className="space-y-2.5 text-zinc-300">
                   {meta.features.map((f) => (
                     <li key={f} className="flex gap-2">
-                      <span className="text-brand">✓</span>
+                      <CheckIcon />
                       {f}
                     </li>
                   ))}
-                  <li className="flex gap-2">
-                    <span className="text-brand">✓</span>
-                    Hasta {limits.maxProducts} productos
-                  </li>
-                  {limits.viewCount && (
-                    <li className="flex gap-2">
-                      <span className="text-brand">✓</span>
-                      Estadísticas de visitas y productos más consultados
-                    </li>
-                  )}
                 </ul>
-                <Link href="/registro" className="btn-primary inline-block w-full text-center">
+                <Link href="/registro" className={`mt-auto w-full ${key === 'pro' ? 'btn-primary' : 'btn-neutral'}`}>
                   Crear mi tienda
                 </Link>
               </article>
@@ -58,49 +48,49 @@ export default function PreciosPage() {
           })}
         </div>
 
-        <section className="card mt-10 space-y-3">
+        <section className="mt-8 space-y-2 border-l-2 border-brand pl-5">
           <h2 className="text-lg font-semibold">Prueba gratis</h2>
-          <p className="text-sm text-zinc-400">
+          <p className="max-w-prose text-zinc-400">
             {planLabel('free_trial')}: {PLAN_LIMITS.free_trial.maxProducts} productos, 7 días, 2 productos
             destacados en grilla (sin carrusel), sin tarjeta. Ideal para cargar tu catálogo y probar antes de
             pagar.
           </p>
         </section>
 
-        <section className="mt-10 space-y-4">
-          <h2 className="text-xl font-bold">¿Para quién es?</h2>
-          <p className="text-zinc-200 leading-relaxed">
+        <section className="mt-16 space-y-4">
+          <h2 className="text-2xl font-semibold">¿Para quién es?</h2>
+          <p className="max-w-prose leading-relaxed text-zinc-300">
             Para <span className="font-semibold text-white">cualquier tipo de tienda o emprendimiento</span>{' '}
             que quiera mostrar productos o servicios online y cerrar pedidos por WhatsApp: indumentaria,
             gastronomía, belleza, ferretería, regalería, tecnología y lo que vendas. Armás tu catálogo con
             categorías, fotos y plantillas a tu medida; no hace falta encajar en un rubro fijo.
           </p>
           <p className="text-sm text-zinc-400">Algunos ejemplos de cómo lo usan distintos negocios:</p>
-          <ul className="grid gap-3 sm:grid-cols-3 text-sm text-zinc-300">
-            <li className="rounded-xl border border-zinc-700/80 bg-zinc-900/40 p-4">
+          <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
+            <li className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr]">
               <strong className="text-white">Ropa y accesorios</strong>
-              <p className="mt-1 text-zinc-400">
+              <p className="text-zinc-400">
                 Detalle por producto (talle, material) y fotos en la vitrina, entre otros rubros similares.
               </p>
             </li>
-            <li className="rounded-xl border border-zinc-700/80 bg-zinc-900/40 p-4">
+            <li className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr]">
               <strong className="text-white">Comida y repostería</strong>
-              <p className="mt-1 text-zinc-400">
+              <p className="text-zinc-400">
                 Pedidos por WhatsApp con carrito claro; también sirve para bebidas, boxes y delivery local.
               </p>
             </li>
-            <li className="rounded-xl border border-zinc-700/80 bg-zinc-900/40 p-4">
+            <li className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr]">
               <strong className="text-white">Servicios y manicura</strong>
-              <p className="mt-1 text-zinc-400">
+              <p className="text-zinc-400">
                 Link en bio, QR en el local y redes en el pie; igual de útil para talleres, clases o turnos.
               </p>
             </li>
           </ul>
         </section>
 
-        <section className="card mt-10 space-y-4">
-          <h2 className="text-lg font-semibold">Preguntas frecuentes</h2>
-          <dl className="space-y-4 text-sm">
+        <section className="mt-16 space-y-6">
+          <h2 className="text-2xl font-semibold">Preguntas frecuentes</h2>
+          <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
             <div>
               <dt className="font-medium text-white">¿Necesito Mercado Pago?</dt>
               <dd className="text-zinc-400 mt-1">
@@ -131,7 +121,7 @@ export default function PreciosPage() {
           </dl>
         </section>
 
-        <p className="mt-10 text-center">
+        <p className="mt-16">
           <Link href="/registro" className="btn-primary px-8 py-3">
             Empezar gratis
           </Link>

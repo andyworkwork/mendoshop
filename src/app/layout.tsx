@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Instrument_Serif, Oswald } from 'next/font/google'
+import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import Script from 'next/script'
 import { AppProviders } from './providers'
 import { SiteSidebar } from '@/components/site-sidebar'
@@ -15,12 +15,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
-})
-
-const capsNavFont = Oswald({
-  subsets: ['latin'],
-  variable: '--font-caps-nav',
-  weight: ['500', '600'],
 })
 
 const productNameFont = Instrument_Serif({
@@ -41,7 +35,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${capsNavFont.variable} ${productNameFont.variable} h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${productNameFont.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full font-sans">
@@ -72,8 +66,11 @@ export default async function RootLayout({
             `,
           }}
         />
+        <a href="#contenido" className="skip-link">Saltar al contenido</a>
         <SiteSidebar {...sessionNav} />
-        <AppProviders>{children}</AppProviders>
+        <div id="contenido" tabIndex={-1} className="outline-none">
+          <AppProviders>{children}</AppProviders>
+        </div>
       </body>
     </html>
   )

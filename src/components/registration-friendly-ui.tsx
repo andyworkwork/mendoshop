@@ -24,7 +24,7 @@ export function RegistrationHeader({
 }) {
   return (
     <header className="registration-card-header">
-      <h1 className="text-2xl font-bold text-brand">{title ?? getRegistrationGreeting()}</h1>
+      <h1 className="text-2xl font-semibold">{title ?? getRegistrationGreeting()}</h1>
       <p className="mt-1 text-sm text-zinc-400">{subtitle ?? 'Vamos juntos a crear tu cuenta'}</p>
     </header>
   )
@@ -67,6 +67,7 @@ export function RegistrationUrlField({
   slug,
   slugTaken,
   slugChecking,
+  slugCheckFailed,
   cleanSlug,
   slugTakenMessage,
   disabled,
@@ -76,6 +77,7 @@ export function RegistrationUrlField({
   slug: string
   slugTaken: boolean
   slugChecking: boolean
+  slugCheckFailed?: boolean
   cleanSlug: string
   slugTakenMessage: string
   disabled?: boolean
@@ -112,6 +114,11 @@ export function RegistrationUrlField({
       )}
       {slugChecking && cleanSlug.length >= 3 && !slugTaken && (
         <p className="text-xs text-zinc-500">Verificando link…</p>
+      )}
+      {slugCheckFailed && !slugChecking && !slugTaken && cleanSlug.length >= 3 && (
+        <p role="status" className="text-sm text-amber-300">
+          No pudimos verificar el link ahora. Podés seguir: lo revisamos de nuevo antes de crear la tienda.
+        </p>
       )}
     </div>
   )

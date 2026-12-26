@@ -13,8 +13,8 @@ export function PromoStickyCta() {
   })
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800/80 bg-zinc-950/95 p-3 backdrop-blur-md sm:hidden">
-      <Link href={registroUrl} className="btn-primary block w-full py-3 text-center text-base">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800/80 bg-zinc-950/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+      <Link href={registroUrl} className="btn-primary w-full">
         Empezar 7 días gratis
       </Link>
     </div>

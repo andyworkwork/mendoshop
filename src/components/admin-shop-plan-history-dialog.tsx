@@ -155,7 +155,7 @@ export function AdminShopPlanHistoryDialog({ shopId, shopName, open, onClose }: 
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-lg border border-zinc-600 py-2 text-sm hover:bg-zinc-800"
+            className="btn-neutral w-full"
           >
             Cerrar
           </button>

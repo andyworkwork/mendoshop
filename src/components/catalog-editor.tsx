@@ -6,6 +6,9 @@ import { revalidateStorefront } from '@/app/actions/shop'
 import { compressImageForUpload } from '@/lib/image-compress'
 import { formatMoneyArs } from '@/lib/format'
 import { countProducts } from '@/lib/fetch-catalog'
+import { friendlyError } from '@/lib/friendly-error'
+import { parsePriceArs, PRICE_HELP } from '@/lib/parse-price'
+import { PricePreview } from '@/components/price-preview'
 import { PLAN_LIMITS } from '@/lib/plans'
 import { getProductImageUrl, pathsToRemove, productImagePaths } from '@/lib/product-images'
 import { SHOP_IMAGES_CACHE_CONTROL } from '@/lib/storage-cache'
@@ -19,17 +22,18 @@ import { SANITIZE_LIMITS, sanitizePlainText } from '@/lib/sanitize'
 import type { CategoryRow, ProductRow } from '@/types/catalog'
 import type { ShopRow } from '@/types/shop'
 
+const SAVE_ERROR = 'No pudimos guardar el cambio. Probá de nuevo en unos segundos.'
+
+/** Se llama después de borrar en la base: si falla, queda un archivo suelto pero no un producto sin foto. */
 async function removeProductImages(
   sb: ReturnType<typeof createClient>,
   shopId: string,
   products: { id: string; image_path: string | null }[],
 ) {
-  for (const p of products) {
-    const toDelete = pathsToRemove(shopId, p.id, p.image_path)
-    if (toDelete.length > 0) {
-      await sb.storage.from('shop-images').remove(toDelete)
-    }
-  }
+  const paths = products.flatMap((p) => pathsToRemove(shopId, p.id, p.image_path))
+  if (paths.length === 0) return
+  const { error } = await sb.storage.from('shop-images').remove(paths)
+  if (error) console.error(error)
 }
 
 export function CatalogEditor({
@@ -74,8 +78,13 @@ export function CatalogEditor({
   }, [sb, shop.id])
 
   const publishCatalog = useCallback(async () => {
-    await refresh()
-    await revalidateStorefront(shop.slug)
+    try {
+      await refresh()
+      await revalidateStorefront(shop.slug)
+    } catch (e) {
+      console.error(e)
+      setCatalogError('No pudimos actualizar la lista. Recargá la página para ver cómo quedó.')
+    }
   }, [refresh, shop.slug])
 
   async function addCategory(nameInput?: string) {
@@ -92,7 +101,7 @@ export function CatalogEditor({
     })
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     if (nameInput != null) {
@@ -108,7 +117,7 @@ export function CatalogEditor({
     const { error } = await sb.from('categories').update({ icon }).eq('id', categoryId)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     await publishCatalog()
@@ -119,13 +128,13 @@ export function CatalogEditor({
     setCatalogError(null)
     const cat = categories.find((c) => c.id === categoryId)
     const products = (cat?.products ?? []).map((p) => ({ id: p.id, image_path: p.image_path }))
-    await removeProductImages(sb, shop.id, products)
     const { error } = await sb.from('categories').delete().eq('id', categoryId).eq('shop_id', shop.id)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
+    await removeProductImages(sb, shop.id, products)
     if (addProductCategoryId === categoryId) {
       setAddProductCategoryId(null)
       setNewProductName('')
@@ -140,12 +149,14 @@ export function CatalogEditor({
       return
     }
     const name = sanitizePlainText(nameInput ?? '', SANITIZE_LIMITS.productName)
-    if (!name) return
+    if (!name) {
+      setCatalogError('Ingresá el nombre del producto.')
+      return
+    }
 
-    const priceStr = priceInput ?? ''
-    const price = Number(priceStr.replace(',', '.').trim())
-    if (!Number.isFinite(price) || price < 0) {
-      setCatalogError('Ingresá un precio válido (número mayor o igual a 0).')
+    const price = parsePriceArs(priceInput ?? '')
+    if (price == null) {
+      setCatalogError(PRICE_HELP)
       return
     }
 
@@ -162,7 +173,7 @@ export function CatalogEditor({
     })
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     if (nameInput != null) {
@@ -185,12 +196,8 @@ export function CatalogEditor({
         .maybeSingle()
 
       const { main, thumb } = productImagePaths(shop.id, productId)
-      const toRemove = pathsToRemove(shop.id, productId, existing?.image_path ?? null)
-      if (toRemove.length > 0) {
-        const { error: removeErr } = await sb.storage.from('shop-images').remove(toRemove)
-        if (removeErr) throw removeErr
-      }
 
+      // La foto anterior se reemplaza recién cuando la nueva ya está lista para subir.
       const [mainFile, thumbFile] = await Promise.all([
         compressImageForUpload(file, 'main'),
         compressImageForUpload(file, 'thumb'),
@@ -210,9 +217,16 @@ export function CatalogEditor({
       const { error: dbErr } = await sb.from('products').update({ image_path: main }).eq('id', productId)
       if (dbErr) throw dbErr
 
+      const obsolete = pathsToRemove(shop.id, productId, existing?.image_path ?? null).filter(
+        (path) => path !== main && path !== thumb,
+      )
+      if (obsolete.length > 0) await sb.storage.from('shop-images').remove(obsolete)
+
       setImageRevisions((prev) => ({ ...prev, [productId]: Date.now() }))
     } catch (e) {
-      setCatalogError(e instanceof Error ? e.message : 'Error al subir imagen')
+      setCatalogError(friendlyError(e, 'No pudimos subir la foto. Probá de nuevo o con otra imagen.'))
+      setBusy(false)
+      return
     }
     setBusy(false)
     await publishCatalog()
@@ -240,11 +254,17 @@ export function CatalogEditor({
     if (!detailsEditor) return
     setBusy(true)
     setDetailsError(null)
-    const res = await updateProductDetails(shop.id, detailsEditor.productId, text.trim() || null)
-    setBusy(false)
-    if ('error' in res) {
-      setDetailsError(res.error)
+    try {
+      const res = await updateProductDetails(shop.id, detailsEditor.productId, text.trim() || null)
+      if ('error' in res) {
+        setDetailsError(res.error)
+        return
+      }
+    } catch (e) {
+      setDetailsError(friendlyError(e, SAVE_ERROR))
       return
+    } finally {
+      setBusy(false)
     }
     setDetailsEditor(null)
     await publishCatalog()
@@ -256,7 +276,7 @@ export function CatalogEditor({
     const { error } = await sb.from('products').update({ active: !active }).eq('id', productId)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     await publishCatalog()
@@ -269,7 +289,7 @@ export function CatalogEditor({
     const { error } = await sb.from('products').update({ stock_quantity: nextStock }).eq('id', productId)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     await publishCatalog()
@@ -283,16 +303,13 @@ export function CatalogEditor({
       .select('image_path')
       .eq('id', productId)
       .maybeSingle()
-    const toDelete = pathsToRemove(shop.id, productId, row?.image_path ?? null)
-    if (toDelete.length > 0) {
-      await sb.storage.from('shop-images').remove(toDelete)
-    }
     const { error } = await sb.from('products').delete().eq('id', productId)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
+    await removeProductImages(sb, shop.id, [{ id: productId, image_path: row?.image_path ?? null }])
     await publishCatalog()
   }
 
@@ -320,7 +337,7 @@ export function CatalogEditor({
       .eq('shop_id', shop.id)
     setBusy(false)
     if (error) {
-      setCatalogError(error.message)
+      setCatalogError(friendlyError(error, SAVE_ERROR))
       return
     }
     setEditingCategory(null)
@@ -348,7 +365,7 @@ export function CatalogEditor({
       .eq('shop_id', shop.id)
     setBusy(false)
     if (error) {
-      setBasicsError(error.message)
+      setBasicsError(friendlyError(error, SAVE_ERROR))
       return
     }
     setBasicsEditor(null)
@@ -396,7 +413,7 @@ export function CatalogEditor({
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             placeholder="Ej. Ropa, Accesorios, Comida"
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-brand"
+            className="input"
           />
           <div className="flex gap-2">
             <button type="submit" disabled={busy} className="btn-primary text-sm">
@@ -409,18 +426,12 @@ export function CatalogEditor({
                 setShowAddCategoryForm(false)
                 setNewCategoryName('')
               }}
-              className="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+              className="btn-neutral"
             >
               Cancelar
             </button>
           </div>
         </form>
-      )}
-
-      {basicsError && (
-        <p className="text-sm text-red-400" role="alert">
-          {basicsError}
-        </p>
       )}
 
       {categories.length === 0 && (
@@ -453,7 +464,7 @@ export function CatalogEditor({
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-sm text-amber-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-neutral btn-sm"
                     onClick={() => void editCategoryName(cat.id, cat.name)}
                   >
                     Editar
@@ -461,7 +472,7 @@ export function CatalogEditor({
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-sm text-amber-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-neutral btn-sm"
                     onClick={() => {
                       setCatalogError(null)
                       setAddProductCategoryId((prev) => (prev === cat.id ? null : cat.id))
@@ -474,7 +485,7 @@ export function CatalogEditor({
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-sm text-red-400 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-danger btn-sm"
                     onClick={() => setPendingDeleteCategoryId((prev) => (prev === cat.id ? null : cat.id))}
                   >
                     Eliminar categoría
@@ -501,7 +512,7 @@ export function CatalogEditor({
                     />
                     <div className="mt-3 flex gap-2">
                       <button type="submit" disabled={busy} className="btn-primary text-sm">Guardar nombre</button>
-                      <button type="button" disabled={busy} onClick={() => setEditingCategory(null)} className="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800">Cancelar</button>
+                      <button type="button" disabled={busy} onClick={() => setEditingCategory(null)} className="btn-neutral">Cancelar</button>
                     </div>
                   </form>
                 )}
@@ -515,7 +526,7 @@ export function CatalogEditor({
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-md border border-red-700 bg-red-900/40 px-2 py-1 text-xs text-red-200 transition hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn-danger btn-sm"
                         onClick={() => {
                           setPendingDeleteCategoryId(null)
                           void deleteCategory(cat.id)
@@ -526,7 +537,7 @@ export function CatalogEditor({
                       <button
                         type="button"
                         disabled={busy}
-                        className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn-neutral btn-sm"
                         onClick={() => setPendingDeleteCategoryId(null)}
                       >
                         Cancelar
@@ -564,7 +575,7 @@ export function CatalogEditor({
                           value={newProductName}
                           onChange={(e) => setNewProductName(e.target.value)}
                           placeholder="Ej. Remera básica"
-                          className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-brand"
+                          className="input"
                         />
                       </label>
                       <label className="block space-y-1">
@@ -575,9 +586,10 @@ export function CatalogEditor({
                           disabled={busy}
                           value={newProductPrice}
                           onChange={(e) => setNewProductPrice(e.target.value)}
-                          placeholder="0"
-                          className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-brand"
+                          placeholder="8.500"
+                          className="input"
                         />
+                        <PricePreview value={newProductPrice} />
                       </label>
                     </div>
                     <div className="flex gap-2">
@@ -592,7 +604,7 @@ export function CatalogEditor({
                           setNewProductName('')
                           setNewProductPrice('')
                         }}
-                        className="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+                        className="btn-neutral"
                       >
                         Cancelar
                       </button>
@@ -621,16 +633,11 @@ export function CatalogEditor({
         )
       })}
 
-      {detailsError && (
-        <p className="text-sm text-red-400" role="alert">
-          {detailsError}
-        </p>
-      )}
-
       <ProductDetailsEditorDialog
         open={Boolean(detailsEditor)}
         productName={detailsEditor?.productName ?? ''}
         initialDetails={detailsEditor?.details ?? ''}
+        error={detailsError}
         busy={busy}
         onClose={() => {
           if (!busy) setDetailsEditor(null)
@@ -642,6 +649,7 @@ export function CatalogEditor({
         open={Boolean(basicsEditor)}
         productName={basicsEditor?.name ?? ''}
         initialPrice={basicsEditor?.price ?? 0}
+        error={basicsError}
         busy={busy}
         onClose={() => {
           if (!busy) setBasicsEditor(null)
@@ -685,8 +693,7 @@ function ProductList({
         )
         const inStock = p.stock_quantity > 0
         const actionBtnClass =
-          'rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-xs transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60'
-        const actionTextClass = 'text-amber-300'
+          'btn-neutral btn-sm'
         return (
           <li
             key={p.id}
@@ -718,7 +725,7 @@ function ProductList({
               <button
                 type="button"
                 disabled={busy}
-                className={`${actionBtnClass} ${actionTextClass}`}
+                className={`${actionBtnClass}`}
                 onClick={() => onEditBasics(p.id, p.name, Number(p.price))}
               >
                 Editar
@@ -731,7 +738,7 @@ function ProductList({
               <button
                 type="button"
                 disabled={busy}
-                className={`${actionBtnClass} ${actionTextClass}`}
+                className={`${actionBtnClass}`}
                 onClick={() => onEditDetails(p.id, p.name, p.product_details)}
               >
                 Detalles{p.product_details?.trim() ? ' ✓' : ''}
@@ -742,7 +749,7 @@ function ProductList({
               <button
                 type="button"
                 disabled={busy}
-                className={`${actionBtnClass} ${actionTextClass}`}
+                className={`${actionBtnClass}`}
                 onClick={() => onToggleStock(p.id, p.stock_quantity)}
               >
                 {inStock ? 'Disponible' : 'Agotado'}
@@ -750,7 +757,7 @@ function ProductList({
               <button
                 type="button"
                 disabled={busy}
-                className={`${actionBtnClass} ${actionTextClass}`}
+                className={`${actionBtnClass}`}
                 onClick={() => onToggle(p.id, p.active)}
               >
                 {p.active ? 'Ocultar' : 'Mostrar'}
@@ -758,7 +765,7 @@ function ProductList({
               <button
                 type="button"
                 disabled={busy}
-                className={`${actionBtnClass} text-red-400`}
+                className="btn-danger btn-sm"
                 onClick={() => setPendingDeleteId((prev) => (prev === p.id ? null : p.id))}
               >
                 Eliminar
@@ -773,7 +780,7 @@ function ProductList({
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-md border border-red-700 bg-red-900/40 px-2 py-1 text-xs text-red-200 transition hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-danger btn-sm"
                     onClick={() => {
                       setPendingDeleteId(null)
                       onDelete(p.id)
@@ -784,7 +791,7 @@ function ProductList({
                   <button
                     type="button"
                     disabled={busy}
-                    className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-neutral btn-sm"
                     onClick={() => setPendingDeleteId(null)}
                   >
                     Cancelar
@@ -809,10 +816,10 @@ function ProductPhotoInput({
   onSelect: (file: File) => void
 }) {
   const actionBtnClass =
-    'rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-1 text-xs transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60'
+    'btn-neutral btn-sm'
   return (
     <label
-      className={`inline-flex shrink-0 cursor-pointer items-center ${actionBtnClass} text-amber-300`}
+      className={`inline-flex shrink-0 cursor-pointer items-center ${actionBtnClass}`}
     >
       <span>{hasImage ? 'Cambiar foto' : 'Foto'}</span>
       <input

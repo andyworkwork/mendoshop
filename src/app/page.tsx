@@ -28,29 +28,23 @@ export default async function HomePage() {
             <div className="home-hero-title">
               <HeroTypewriterTitle />
             </div>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-400">
               Armá tu catálogo, elegí un diseño y recibí pedidos por WhatsApp. Sin complicarte con una página desde cero.
             </p>
             <HomeHeroCta />
             <div className="home-hero-proof">
-              <span className="home-hero-proof__dot" aria-hidden />
               <span>7 días gratis</span>
-              <span aria-hidden>·</span>
               <span>Sin tarjeta</span>
-              <span aria-hidden>·</span>
               <span>Tu link propio</span>
             </div>
           </div>
           <div className="home-showcase-shell">
-            <div className="home-showcase-shell__header">
-              <span className="home-showcase-shell__eyebrow">Una tienda real, a tu estilo</span>
-              <span className="home-showcase-shell__status"><span aria-hidden /> Vista previa</span>
-            </div>
+            <p className="home-showcase-shell__header">Una tienda real, a tu estilo</p>
             <TemplateShowcaseCarousel slides={showcaseSlides} />
           </div>
         </section>
 
-        <section className="home-features-section mx-auto max-w-6xl">
+        <section className="home-features-section">
           <div className="home-section-heading">
             <p className="home-section-eyebrow">Todo en un mismo lugar</p>
             <h2>Lo necesario para empezar a vender</h2>
@@ -58,11 +52,11 @@ export default async function HomePage() {
           <HeroFeatures />
         </section>
 
-        <section id="tiendas" className="home-directory-section mt-16 scroll-mt-24 sm:mt-20">
+        <section id="tiendas" className="home-directory-section mt-20 scroll-mt-24 sm:mt-28">
           <div className="home-directory-heading">
             <div>
               <p className="home-section-eyebrow">Inspirate con otros emprendimientos</p>
-              <h2 className="text-2xl font-bold sm:text-3xl">Tiendas en Mendoshop</h2>
+              <h2>Tiendas en Mendoshop</h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-zinc-400">Mirá cómo presentan sus productos otros negocios y encontrá ideas para tu propia tienda.</p>
           </div>

@@ -30,7 +30,10 @@ export async function checkShopSlugAvailable(
   try {
     const service = createServiceClient()
     const { data, error } = await service.from('shops').select('id').eq('slug', cleanSlug).maybeSingle()
-    if (error) return { error: error.message }
+    if (error) {
+      console.error(error)
+      return { error: 'No se pudo verificar el link. Intentá de nuevo.' }
+    }
     return { available: !data }
   } catch {
     return { error: 'No se pudo verificar el link. Intentá de nuevo.' }
@@ -96,7 +99,8 @@ export async function completeShopRegistration(
     if (shopErr.message.includes('unique') || shopErr.code === '23505') {
       return { error: SHOP_SLUG_TAKEN_MESSAGE }
     }
-    return { error: shopErr.message }
+    console.error(shopErr)
+    return { error: 'No pudimos crear la tienda. Probá de nuevo en unos minutos.' }
   }
 
   const { error: memberErr } = await supabase.from('shop_members').insert({
@@ -112,7 +116,8 @@ export async function completeShopRegistration(
     } catch {
       /* sin service role no se puede limpiar; el usuario puede reintentar con otro link */
     }
-    return { error: memberErr.message }
+    console.error(memberErr)
+    return { error: 'No pudimos crear la tienda. Probá de nuevo en unos minutos.' }
   }
 
   await supabase.auth.updateUser({

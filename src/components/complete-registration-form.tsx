@@ -9,6 +9,7 @@ import type { PendingShopRegistration } from '@/lib/pending-registration'
 import { isPendingShopComplete } from '@/lib/pending-registration'
 import { SHOP_SLUG_TAKEN_MESSAGE } from '@/lib/shop-slug'
 import { slugify } from '@/lib/format'
+import { friendlyError } from '@/lib/friendly-error'
 import { RubroField } from '@/components/rubro-field'
 import {
   RegistrationCard,
@@ -48,7 +49,7 @@ export function CompleteRegistrationForm({
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const autoRan = useRef(false)
-  const { cleanSlug, slugTaken, slugChecking, slugTakenMessage } = useShopSlugAvailability(slug)
+  const { cleanSlug, slugTaken, slugChecking, slugCheckFailed, slugTakenMessage } = useShopSlugAvailability(slug)
 
   const refSlug = resolveReferralSlug(referralSlug, initial?.referralSlug)
 
@@ -75,7 +76,12 @@ export function CompleteRegistrationForm({
 
     setLoading(true)
     setError(null)
-    const res = await completeShopRegistration(payload)
+    let res: Awaited<ReturnType<typeof completeShopRegistration>>
+    try {
+      res = await completeShopRegistration(payload)
+    } catch (e) {
+      res = { error: friendlyError(e, 'No pudimos crear la tienda. Probá de nuevo.') }
+    }
     setLoading(false)
     if ('error' in res) {
       setPhase('form')
@@ -150,7 +156,7 @@ export function CompleteRegistrationForm({
           }
         />
         <div className="registration-card-body">
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
 
           {!slugOnlyRetry && (
             <>
@@ -192,6 +198,7 @@ export function CompleteRegistrationForm({
             slug={slug}
             slugTaken={slugTaken}
             slugChecking={slugChecking}
+            slugCheckFailed={slugCheckFailed}
             cleanSlug={cleanSlug}
             slugTakenMessage={slugTakenMessage}
             disabled={loading}

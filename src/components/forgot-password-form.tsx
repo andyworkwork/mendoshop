@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyError } from '@/lib/friendly-error'
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/browser'
@@ -26,7 +27,7 @@ export function ForgotPasswordForm() {
     })
     setLoading(false)
     if (err) {
-      setError(err.message)
+      setError(friendlyError(err, 'No pudimos completar el pedido. Probá de nuevo.'))
       return
     }
     setSent(true)

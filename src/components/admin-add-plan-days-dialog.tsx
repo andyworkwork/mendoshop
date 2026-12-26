@@ -99,7 +99,7 @@ export function AdminAddPlanDaysDialog({ shopId, shopName, open, onClose }: Prop
             type="button"
             disabled={pending}
             onClick={handleClose}
-            className="rounded-lg border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Cancelar
           </button>

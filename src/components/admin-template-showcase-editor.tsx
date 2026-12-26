@@ -1,5 +1,6 @@
 'use client'
 
+import { parsePriceArs } from '@/lib/parse-price'
 import { useMemo, useState } from 'react'
 import {
   clearTemplateShowcaseImageAdmin,
@@ -38,8 +39,8 @@ type SlotForm = {
 
 function formToPreview(template: (typeof STORE_TEMPLATES)[0], form: SlotForm): ResolvedTemplateShowcase {
   const bannerDefault = templateBannerSrc(template.id) ?? template.bannerSrc
-  const p1 = Number(form.product_1_price.replace(',', '.'))
-  const p2 = Number(form.product_2_price.replace(',', '.'))
+  const p1 = parsePriceArs(form.product_1_price)
+  const p2 = parsePriceArs(form.product_2_price)
   return {
     templateId: template.id,
     shopName: form.shop_name,
@@ -50,7 +51,7 @@ function formToPreview(template: (typeof STORE_TEMPLATES)[0], form: SlotForm): R
     products: [
       {
         name: form.product_1_name,
-        price: Number.isFinite(p1) ? p1 : 0,
+        price: p1 ?? 0,
         imageUrl: form.product_1_image_path
           ? (getProductImageUrl(form.product_1_image_path, 'thumb') ??
             getPublicUrlFromPath(form.product_1_image_path))
@@ -58,7 +59,7 @@ function formToPreview(template: (typeof STORE_TEMPLATES)[0], form: SlotForm): R
       },
       {
         name: form.product_2_name,
-        price: Number.isFinite(p2) ? p2 : 0,
+        price: p2 ?? 0,
         imageUrl: form.product_2_image_path
           ? (getProductImageUrl(form.product_2_image_path, 'thumb') ??
             getPublicUrlFromPath(form.product_2_image_path))
@@ -88,17 +89,17 @@ function rowToForm(templateId: string, row?: TemplateShowcaseInput): SlotForm {
 }
 
 function formToInput(form: SlotForm): TemplateShowcaseInput {
-  const p1 = Number(form.product_1_price.replace(',', '.'))
-  const p2 = Number(form.product_2_price.replace(',', '.'))
+  const p1 = parsePriceArs(form.product_1_price)
+  const p2 = parsePriceArs(form.product_2_price)
   return {
     shop_name: form.shop_name.trim() || null,
     tagline: form.tagline.trim() || null,
     banner_path: form.banner_path,
     product_1_name: form.product_1_name.trim() || null,
-    product_1_price: Number.isFinite(p1) ? p1 : null,
+    product_1_price: p1,
     product_1_image_path: form.product_1_image_path,
     product_2_name: form.product_2_name.trim() || null,
-    product_2_price: Number.isFinite(p2) ? p2 : null,
+    product_2_price: p2,
     product_2_image_path: form.product_2_image_path,
   }
 }
@@ -363,7 +364,7 @@ function ImageSlot({
           <button
             type="button"
             disabled={busy}
-            className="rounded-lg border border-zinc-600 px-3 py-1.5 text-xs"
+            className="btn-neutral btn-sm"
             onClick={onClear}
           >
             Quitar

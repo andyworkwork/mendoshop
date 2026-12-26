@@ -194,7 +194,7 @@ export function PlanPurchaseButton({
           )}
           <button
             type="button"
-            className="rounded-xl border border-zinc-600 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+            className="btn-neutral"
             onClick={() => {
               clearQrPoll()
               setQrDataUrl(null)

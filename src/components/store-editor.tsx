@@ -49,7 +49,7 @@ function EditorSheet({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-600 px-3 py-1 text-sm text-zinc-300 hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Cerrar
           </button>
@@ -267,7 +267,7 @@ export function StoreEditor({
             href={shopPublicUrl(shop.slug)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl border border-zinc-600 px-4 py-2 text-sm text-brand-accent hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Ir a tienda ↗
           </a>

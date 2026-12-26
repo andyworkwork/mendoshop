@@ -161,7 +161,7 @@ export function ShopBannerUpload({
             type="button"
             disabled={busy}
             onClick={() => void clearCustom()}
-            className="rounded-xl border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Usar plantilla
           </button>

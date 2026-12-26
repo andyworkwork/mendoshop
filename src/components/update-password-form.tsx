@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyError } from '@/lib/friendly-error'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -38,7 +39,7 @@ export function UpdatePasswordForm() {
     const { error: err } = await sb.auth.updateUser({ password })
     setLoading(false)
     if (err) {
-      setError(err.message)
+      setError(friendlyError(err, 'No pudimos completar el pedido. Probá de nuevo.'))
       return
     }
     router.push('/dashboard')

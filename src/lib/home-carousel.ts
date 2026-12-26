@@ -182,7 +182,10 @@ export async function buildHomeCarouselSlides(): Promise<HomeCarouselSlide[]> {
 
   const slides: HomeCarouselSlide[] = []
   for (const shop of shops) {
-    const categories = await fetchCategoriesWithNested(service, shop.id)
+    const categories = await fetchCategoriesWithNested(service, shop.id).catch((e) => {
+      console.error(e)
+      return []
+    })
     const products = flattenCatalogProducts(categories)
     slides.push(shopSlide(shop, products))
   }

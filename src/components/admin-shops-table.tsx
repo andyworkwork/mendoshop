@@ -83,7 +83,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={onChangePlan}
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
       >
         Plan
       </button>
@@ -91,7 +91,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={onAddDays}
-        className="rounded-lg border border-brand/50 bg-brand/10 px-2.5 py-1.5 text-xs text-brand hover:bg-brand/20"
+        className="btn-neutral btn-sm"
       >
         + Días
       </button>
@@ -99,7 +99,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={onHistory}
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
       >
         Historial
       </button>
@@ -107,7 +107,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={onChangeUrl}
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
         title="Cambiar el link público /tienda/..."
       >
         URL
@@ -116,7 +116,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={() => onToggle(shop.id, 'active', !shop.active)}
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
         title="Pausar oculta la tienda al público; activar la vuelve a mostrar."
       >
         {shop.active ? 'Pausar' : 'Activar'}
@@ -125,7 +125,7 @@ function ShopAdminActions({
         type="button"
         disabled={pending}
         onClick={() => onToggle(shop.id, 'featured', !shop.featured)}
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
         title="Destacada: prioridad en el listado de la página principal de Mendoshop."
       >
         {shop.featured ? 'Quitar destacado' : 'Destacar'}
@@ -134,7 +134,7 @@ function ShopAdminActions({
         href={shopPublicUrl(shop.slug)}
         target="_blank"
         rel="noreferrer"
-        className="rounded-lg border border-zinc-600 px-2.5 py-1.5 text-xs hover:bg-zinc-800"
+        className="btn-neutral btn-sm"
       >
         Ver tienda
       </a>
@@ -297,18 +297,18 @@ export function AdminShopsTable({ shops }: { shops: AdminShopRow[] }) {
       </ul>
 
       <div className="card hidden overflow-x-auto p-0 md:block">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-zinc-700 text-zinc-400">
+        <table className="data-table min-w-[720px]">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Tienda</th>
-              <th className="px-4 py-3 font-medium">Plan y vigencia</th>
-              <th className="px-4 py-3 font-medium">Estado</th>
-              <th className="px-4 py-3 font-medium">Acciones</th>
+              <th scope="col">Tienda</th>
+              <th scope="col">Plan y vigencia</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((s) => (
-              <tr key={s.id} className="border-b border-zinc-800/80 last:border-0">
+              <tr key={s.id}>
                 <td className="px-4 py-3">
                   <p className="font-medium text-white">{s.name}</p>
                   <a

@@ -26,16 +26,16 @@ export function PromoCtaButtons({
   })
 
   const waUrl = buildWhatsAppUrl(MENDOSHOP_SUPPORT_WHATSAPP, PROMO_WA_MESSAGE)
-  const primaryClass = size === 'large' ? 'btn-primary px-10 py-3.5 text-base' : 'btn-primary px-8 py-3 text-base'
+  const primaryClass = size === 'large' ? 'btn-primary px-7 py-3.5 text-base' : 'btn-primary px-8 py-3 text-base'
   const secondaryClass =
-    size === 'large' ? 'btn-secondary-outline px-8 py-3.5 text-base' : 'btn-secondary-outline px-6 py-3 text-base'
+    size === 'large' ? 'btn-secondary-outline px-6 py-3.5 text-base' : 'btn-secondary-outline px-6 py-3 text-base'
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Link href={registroUrl} className={`${primaryClass} inline-block text-center`}>
+      <Link href={registroUrl} className={`${primaryClass}`}>
         Empezar 7 días gratis
       </Link>
-      <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`${secondaryClass} inline-block text-center`}>
+      <a href={waUrl} target="_blank" rel="noopener noreferrer" className={`${secondaryClass}`}>
         Consultar por WhatsApp
       </a>
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import type { CSSProperties } from 'react'
+import { useDialogFocus } from '@/hooks/use-dialog-focus'
 import { CategoryIcon } from '@/lib/category-icons'
 import type { CategoryRow } from '@/types/catalog'
 
@@ -19,15 +20,17 @@ export function StoreCategoryDrawer({
   themeStyle,
   onSelectCategory,
 }: Props) {
+  const dialogRef = useDialogFocus<HTMLElement>(open, onClose)
+
   if (!open) return null
 
   return (
     <div className="fixed inset-0 z-50 flex" style={themeStyle}>
       <button type="button" className="flex-1 bg-black/40" aria-label="Cerrar menú" onClick={onClose} />
-      <aside className="store-drawer-panel flex h-full w-[min(100%,280px)] flex-col shadow-xl">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-label="Categorías" className="store-drawer-panel flex h-full w-[min(100%,280px)] flex-col shadow-xl">
         <div className="store-drawer-header flex items-center justify-between px-4 py-3">
           <p className="font-semibold">Categorías</p>
-          <button type="button" className="store-drawer-close text-sm" onClick={onClose}>
+          <button type="button" className="store-drawer-close min-h-11 px-2 text-sm" onClick={onClose}>
             Cerrar
           </button>
         </div>

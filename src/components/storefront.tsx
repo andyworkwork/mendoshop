@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { imageFocusStyle } from '@/lib/image-focus'
-import { useCart } from '@/context/cart-context'
+import { CART_QTY_MAX, useCart } from '@/context/cart-context'
 import { getShopBannerDisplayUrl } from '@/lib/shop-banner'
 import { templateBannerSrc } from '@/lib/store-templates'
 import { CategoryIcon } from '@/lib/category-icons'
@@ -66,7 +66,7 @@ export function Storefront({
   onOpenFeaturedEditor,
 }: Props) {
   const isEdit = mode === 'edit'
-  const { addLine, lines } = useCart()
+  const { addLine, lines, syncProducts } = useCart(shop.id)
   const [cartOpen, setCartOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
@@ -96,6 +96,9 @@ export function Storefront({
   const themeStyle = themeCssVars(shop.theme)
   const productFrame = resolveProductFrameColor(shop.theme)
   const products = useMemo(() => flattenProducts(categories), [categories])
+  useEffect(() => {
+    if (!isEdit) syncProducts(products)
+  }, [isEdit, products, syncProducts])
   const featuredMax = maxFeaturedProductsForPlan(shop.plan)
   const featuredProducts = useMemo(
     () =>
@@ -137,7 +140,7 @@ export function Storefront({
         productId: p.id,
         name: p.name,
         unitPrice: Number(p.price),
-        maxStock: 999,
+        maxStock: CART_QTY_MAX,
         imagePath: p.image_path,
         categoryId: p.categoryId,
         categoryName: p.categoryName,
@@ -171,14 +174,14 @@ export function Storefront({
 
   return (
     <div
-      className={`min-h-screen pb-24 ${shopBackgroundClass(shop.theme)}${isEdit ? ' store-editor-preview' : ''}`}
+      className={`shop-scope min-h-screen pb-28 ${shopBackgroundClass(shop.theme)}${isEdit ? ' store-editor-preview' : ''}`}
       style={themeStyle}
     >
       <header className={isLight ? 'store-header-bar' : 'sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur'}>
         <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3 md:max-w-5xl">
           <button
             type="button"
-            className="store-header-menu-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border"
+            className="store-header-menu-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border"
             aria-label="Abrir menú"
             onClick={() => setMenuOpen(true)}
           >
@@ -188,8 +191,8 @@ export function Storefront({
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="btn-primary relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg p-0 text-sm"
-            aria-label="Carrito"
+            className="btn-primary relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-0 text-sm"
+            aria-label={cartCount > 0 ? `Abrir carrito, ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}` : 'Abrir carrito'}
           >
             <CartIcon />
             {cartCount > 0 && (
@@ -334,7 +337,7 @@ export function Storefront({
                   <div
                     key={cat.id}
                     id={`categoria-${cat.id}`}
-                    className="scroll-mt-24 overflow-hidden rounded-xl border border-zinc-200/80 dark:border-zinc-700/80"
+                    className="scroll-mt-24 overflow-hidden rounded-xl border border-zinc-500/25"
                   >
                     <button
                       type="button"
@@ -353,7 +356,7 @@ export function Storefront({
                       </span>
                     </button>
                     {expanded && (
-                      <ul className="grid grid-cols-2 gap-3 border-t border-zinc-200/80 p-3 dark:border-zinc-700/80 md:grid-cols-3">
+                      <ul className="grid grid-cols-2 gap-3 border-t border-zinc-500/25 p-3 md:grid-cols-3">
                         {catProducts.map((p) => (
                           <StoreProductCard
                             key={p.id}

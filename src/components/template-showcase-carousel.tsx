@@ -11,6 +11,7 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
   const n = slides.length
   const [index, setIndex] = useState(0)
   const [userScrolling, setUserScrolling] = useState(false)
+  const [paused, setPaused] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([])
   const programmaticScrollRef = useRef(false)
@@ -51,10 +52,11 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
   }, [syncIndexFromScroll])
 
   useEffect(() => {
-    if (n <= 1 || userScrolling) return
+    if (n <= 1 || userScrolling || paused) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => setIndex((i) => (i + 1) % n), INTERVAL_MS)
     return () => window.clearInterval(id)
-  }, [n, userScrolling])
+  }, [n, userScrolling, paused])
 
   useEffect(() => {
     const track = trackRef.current
@@ -87,11 +89,12 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
   if (n === 0) return null
 
   return (
-    <div className="template-showcase-carousel-wrap mt-8 w-full">
-      <p className="hero-text-shadow mb-4 text-center text-sm font-medium uppercase tracking-widest text-zinc-300">
-        Tiendas y plantillas en Mendoshop
-      </p>
-
+    <div className="template-showcase-carousel-wrap w-full"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <div className="relative mx-auto max-w-5xl">
         {n > 1 && (
           <>
@@ -141,7 +144,7 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
         </div>
 
         {n > 1 && (
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-2 flex justify-center">
             {slides.map((slide, i) => (
               <button
                 key={slide.key}
@@ -149,10 +152,14 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
                 aria-label={slide.caption}
                 aria-current={i === index ? 'true' : undefined}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all ${
-                  i === index ? 'w-6 bg-brand' : 'w-2 bg-white/35 hover:bg-white/55'
-                }`}
-              />
+                className="group grid h-10 w-7 place-items-center"
+              >
+                <span
+                  className={`h-2 rounded-full transition-colors ${
+                    i === index ? 'w-6 bg-brand' : 'w-2 bg-zinc-500 group-hover:bg-zinc-300'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

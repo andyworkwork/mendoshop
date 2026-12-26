@@ -85,13 +85,36 @@ export function isLightColor(hex: string | undefined | null): boolean {
   return hexLuminance(hex ?? '') > 150
 }
 
+/** Texto legible (tinta o blanco) sobre un color elegido por el comercio. */
+function readableTextOn(fill: string): string {
+  return hexLuminance(fill) > 125 ? '#1a1a1a' : '#ffffff'
+}
+
+/** Sin color de título elegido, evita que el valor heredado se pierda contra el fondo. */
+function readableDefaultTitle(
+  theme: ShopTheme,
+  bg: ReturnType<typeof resolveBackgroundColors>,
+): string {
+  const title = resolveTitleColor(theme)
+  const fill = {
+    light: bg.light,
+    solid: bg.solid,
+    pattern: bg.patternBase,
+    gradient: bg.gradientBottom,
+  }[theme.background]
+  if (Math.abs(hexLuminance(title) - hexLuminance(fill)) >= 125) return title
+  return hexLuminance(fill) > 125 ? '#1a1a1a' : '#f4f4f5'
+}
+
 export function themeCssVars(theme: ShopTheme): CSSProperties {
   const bg = resolveBackgroundColors(theme)
   const productFrame = resolveProductFrameColor(theme)
-  const titleColor = resolveTitleColor(theme)
+  const titleColor = theme.titleColor?.trim() || readableDefaultTitle(theme, bg)
   const accent = resolveAccentColor(theme)
   return {
     '--shop-primary': theme.primary,
+    '--shop-on-primary': readableTextOn(theme.primary),
+    '--shop-on-accent': readableTextOn(accent),
     '--shop-accent': accent,
     '--shop-product-frame': productFrame,
     '--shop-title-color': titleColor,

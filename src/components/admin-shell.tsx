@@ -10,9 +10,9 @@ export async function AdminShell({
 }) {
   const navState = await getSessionNavState()
   return (
-    <div className="min-h-screen bg-zinc-950">
+    <div className="dashboard-page-bg min-h-screen">
       <SiteSidebar {...navState} shopName={navState.shopName ?? `Admin · ${adminEmail}`} admin adminPanel />
-      <main className="mx-auto max-w-6xl px-4 pb-6 pt-0 sm:pb-8 sm:pt-0">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   )
 }

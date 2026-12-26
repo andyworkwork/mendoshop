@@ -17,7 +17,7 @@ export function AdminSubNav() {
 
   return (
     <nav
-      className="flex flex-wrap gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-1.5 sm:gap-2"
+      className="scrollbar-none flex gap-1 overflow-x-auto border-b border-zinc-800 pb-2"
       aria-label="Secciones de administración"
     >
       {LINKS.map(({ href, label }) => {

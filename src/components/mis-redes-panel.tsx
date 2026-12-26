@@ -64,14 +64,14 @@ export function MisRedesPanel({ shop }: { shop: ShopRow }) {
           <button type="button" onClick={copyLink} className="btn-primary text-sm">
             {copied ? 'Copiado ✓' : 'Copiar link'}
           </button>
-          <a href={waShare} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800">
+          <a href={waShare} target="_blank" rel="noopener noreferrer" className="btn-neutral">
             Compartir por WhatsApp
           </a>
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl border border-zinc-600 px-4 py-2 text-sm hover:bg-zinc-800"
+            className="btn-neutral"
           >
             Ver mi tienda
           </a>

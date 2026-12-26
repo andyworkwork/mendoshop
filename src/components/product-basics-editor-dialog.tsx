@@ -1,12 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { PricePreview } from '@/components/price-preview'
+import { useDialogFocus } from '@/hooks/use-dialog-focus'
+import { parsePriceArs, PRICE_HELP, priceToInput } from '@/lib/parse-price'
 
 type Props = {
   open: boolean
   productName: string
   initialPrice: number
   busy: boolean
+  error: string | null
   onClose: () => void
   onSave: (name: string, price: number) => void
 }
@@ -16,27 +20,23 @@ export function ProductBasicsEditorDialog({
   productName,
   initialPrice,
   busy,
+  error,
   onClose,
   onSave,
 }: Props) {
   const [name, setName] = useState(productName)
-  const [price, setPrice] = useState(String(initialPrice))
+  const [price, setPrice] = useState(priceToInput(initialPrice))
+  const [invalid, setInvalid] = useState<string | null>(null)
 
   useEffect(() => {
     if (open) {
       setName(productName)
-      setPrice(String(initialPrice))
+      setPrice(priceToInput(initialPrice))
+      setInvalid(null)
     }
   }, [open, productName, initialPrice])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose)
 
   if (!open) return null
 
@@ -44,6 +44,7 @@ export function ProductBasicsEditorDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-black/70" aria-label="Cerrar" onClick={onClose} />
       <div
+        ref={dialogRef}
         className="relative z-10 w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-950 p-5 shadow-xl"
         role="dialog"
         aria-modal="true"
@@ -60,7 +61,7 @@ export function ProductBasicsEditorDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={120}
-              autoFocus
+              data-autofocus
             />
           </label>
           <label className="block space-y-1">
@@ -71,10 +72,16 @@ export function ProductBasicsEditorDialog({
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
+            <PricePreview value={price} />
           </label>
         </div>
+        {(invalid ?? error) && (
+          <p role="alert" className="mt-3 text-sm text-red-400">
+            {invalid ?? error}
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" className="rounded-xl border border-zinc-600 px-4 py-2 text-sm" onClick={onClose}>
+          <button type="button" className="btn-neutral" onClick={onClose}>
             Cancelar
           </button>
           <button
@@ -82,9 +89,10 @@ export function ProductBasicsEditorDialog({
             disabled={busy}
             className="btn-primary text-sm"
             onClick={() => {
-              const n = Number(price.replace(',', '.').trim())
-              if (!name.trim()) return
-              if (!Number.isFinite(n) || n < 0) return
+              const n = parsePriceArs(price)
+              if (!name.trim()) return setInvalid('Ingresá el nombre del producto.')
+              if (n == null) return setInvalid(PRICE_HELP)
+              setInvalid(null)
               onSave(name.trim(), n)
             }}
           >

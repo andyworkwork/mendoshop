@@ -1,5 +1,6 @@
 'use client'
 
+import { friendlyError } from '@/lib/friendly-error'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -48,7 +49,7 @@ export function ShopAccountAuthPanel({ email, emailJustConfirmed }: Props) {
     )
     setEmailLoading(false)
     if (error) {
-      setEmailMsg(error.message)
+      setEmailMsg(friendlyError(error, 'No pudimos guardar el cambio. Probá de nuevo.'))
       return
     }
     setNewEmail('')
@@ -74,7 +75,7 @@ export function ShopAccountAuthPanel({ email, emailJustConfirmed }: Props) {
     const { error } = await sb.auth.updateUser({ password })
     setPasswordLoading(false)
     if (error) {
-      setPasswordMsg(error.message)
+      setPasswordMsg(friendlyError(error, 'No pudimos guardar el cambio. Probá de nuevo.'))
       return
     }
     setPassword('')

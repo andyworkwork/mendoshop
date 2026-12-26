@@ -35,7 +35,7 @@ export function TemplateShowcasePreview({
   return (
     <div className="template-showcase-phone" aria-hidden>
       <div
-        className={`template-showcase-screen ${shopBackgroundClass(theme)}`}
+        className={`shop-scope template-showcase-screen ${shopBackgroundClass(theme)}`}
         style={themeCssVars(theme)}
       >
         <div

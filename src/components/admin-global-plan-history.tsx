@@ -102,14 +102,14 @@ export function AdminGlobalPlanHistory({ entries }: { entries: GlobalPlanLogEntr
       </ul>
 
       <div className="card hidden overflow-x-auto p-0 md:block">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-zinc-700 text-zinc-400">
+        <table className="data-table min-w-[720px]">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Fecha</th>
-              <th className="px-4 py-3 font-medium">Tienda</th>
-              <th className="px-4 py-3 font-medium">Tipo</th>
-              <th className="px-4 py-3 font-medium">Evento</th>
-              <th className="px-4 py-3 font-medium">Estado</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tienda</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Evento</th>
+              <th scope="col">Estado</th>
             </tr>
           </thead>
           <tbody>

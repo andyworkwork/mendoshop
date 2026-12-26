@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useDialogFocus } from '@/hooks/use-dialog-focus'
 
 type Props = {
   open: boolean
   productName: string
   initialDetails: string
   busy: boolean
+  error: string | null
   onClose: () => void
   onSave: (details: string) => void
 }
@@ -16,6 +18,7 @@ export function ProductDetailsEditorDialog({
   productName,
   initialDetails,
   busy,
+  error,
   onClose,
   onSave,
 }: Props) {
@@ -25,14 +28,7 @@ export function ProductDetailsEditorDialog({
     if (open) setText(initialDetails)
   }, [open, initialDetails])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose)
 
   if (!open) return null
 
@@ -45,6 +41,7 @@ export function ProductDetailsEditorDialog({
         onClick={onClose}
       />
       <div
+        ref={dialogRef}
         className="relative z-10 w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-950 p-5 shadow-xl"
         role="dialog"
         aria-modal="true"
@@ -63,10 +60,15 @@ export function ProductDetailsEditorDialog({
           onChange={(e) => setText(e.target.value)}
           placeholder="Ej: Remera de algodón. Talles 5 al 6. Consultar stock por WhatsApp."
           maxLength={2000}
-          autoFocus
+          data-autofocus
         />
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-400">
+            {error}
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" className="rounded-xl border border-zinc-600 px-4 py-2 text-sm" onClick={onClose}>
+          <button type="button" className="btn-neutral" onClick={onClose}>
             Cancelar
           </button>
           <button
