@@ -5,9 +5,9 @@ export default async function DashboardMisRedesPage() {
   const shop = await requireDashboardShop()
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Mis redes</h1>
+      <h1 className="text-2xl font-bold">Compartir mi tienda</h1>
       <p className="text-sm text-zinc-400">
-        Compartí tu tienda, descargá el QR y configurá los enlaces que ven tus clientes.
+        Copiá el link o descargá el QR. También podés agregar tus redes para que tus clientes te encuentren.
       </p>
       <MisRedesPanel shop={shop} />
     </div>

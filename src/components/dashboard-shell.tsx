@@ -9,10 +9,10 @@ import type { ShopRow } from '@/types/shop'
 
 const links = [
   { href: '/dashboard', label: 'Inicio' },
-  { href: '/dashboard/mis-redes', label: 'Mis redes' },
-  { href: '/dashboard/editar-tienda', label: 'Editar tienda' },
-  { href: '/dashboard/catalog', label: 'Catálogo' },
-  { href: '/dashboard/settings', label: 'Ajustes' },
+  { href: '/dashboard/editar-tienda', label: 'Diseño' },
+  { href: '/dashboard/catalog', label: 'Productos' },
+  { href: '/dashboard/settings', label: 'Pedidos y contacto' },
+  { href: '/dashboard/mis-redes', label: 'Compartir' },
   { href: '/dashboard/account', label: 'Cuenta' },
 ] as const
 

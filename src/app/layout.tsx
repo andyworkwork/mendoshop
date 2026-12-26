@@ -31,7 +31,16 @@ export default function RootLayout({
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} ${capsNavFont.variable} h-full`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try { document.documentElement.dataset.theme = localStorage.getItem('mendoshop-color-mode') === 'light' ? 'light' : 'dark' } catch {}",
+          }}
+        />
+      </head>
       <body className="min-h-full font-sans">
         <AppProviders>{children}</AppProviders>
       </body>

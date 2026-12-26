@@ -7,7 +7,7 @@ import { PLAN_LIMITS, planLabel } from '@/lib/plans'
 import { formatMoneyArs } from '@/lib/format'
 export default function PreciosPage() {
   return (
-    <div className="relative min-h-screen mendoshop-page-bg">
+    <div className="relative min-h-screen mendoshop-page-bg prices-page">
       <MendoshopPageBackground />
       <div className="relative z-10">
         <SiteHeader />

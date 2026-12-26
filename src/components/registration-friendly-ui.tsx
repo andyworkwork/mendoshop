@@ -85,7 +85,7 @@ export function RegistrationUrlField({
   return (
     <div className="space-y-1.5">
       <RegistrationStepQuestion>¿Cómo querés que sea el link de tu tienda?</RegistrationStepQuestion>
-      <RegistrationFieldHint>La URL de tu tienda será:</RegistrationFieldHint>
+      <RegistrationFieldHint>El link de tu tienda será:</RegistrationFieldHint>
       <div className="registration-url-group">
         <span className="registration-url-prefix">
           <ShopLinkPrefix />
@@ -103,7 +103,7 @@ export function RegistrationUrlField({
         />
       </div>
       <p className="text-xs text-zinc-500">
-        Podés cambiarlo más adelante desde tu panel. Solo letras, números y guiones.
+        Podés cambiarlo más adelante desde tu cuenta. Solo letras, números y guiones.
       </p>
       {slugTaken && (
         <p id={errorId} className="text-sm text-red-400">

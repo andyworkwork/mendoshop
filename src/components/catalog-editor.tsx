@@ -19,13 +19,6 @@ import { SANITIZE_LIMITS, sanitizePlainText } from '@/lib/sanitize'
 import type { CategoryRow, ProductRow } from '@/types/catalog'
 import type { ShopRow } from '@/types/shop'
 
-function promptPlainText(label: string, maxLength: number, current?: string): string | null {
-  const raw = prompt(label, current)
-  if (raw == null) return null
-  const value = sanitizePlainText(raw, maxLength)
-  return value.length > 0 ? value : null
-}
-
 async function removeProductImages(
   sb: ReturnType<typeof createClient>,
   shopId: string,
@@ -51,6 +44,7 @@ export function CatalogEditor({
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [showAddCategoryForm, setShowAddCategoryForm] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
+  const [editingCategory, setEditingCategory] = useState<{ id: string; name: string } | null>(null)
   const [pendingDeleteCategoryId, setPendingDeleteCategoryId] = useState<string | null>(null)
   const [addProductCategoryId, setAddProductCategoryId] = useState<string | null>(null)
   const [newProductName, setNewProductName] = useState('')
@@ -85,10 +79,7 @@ export function CatalogEditor({
   }, [refresh, shop.slug])
 
   async function addCategory(nameInput?: string) {
-    const name =
-      nameInput != null
-        ? sanitizePlainText(nameInput, SANITIZE_LIMITS.categoryName)
-        : promptPlainText('Nombre de la categoría', SANITIZE_LIMITS.categoryName)
+    const name = sanitizePlainText(nameInput ?? '', SANITIZE_LIMITS.categoryName)
     if (!name) return
     setBusy(true)
     setCatalogError(null)
@@ -148,14 +139,10 @@ export function CatalogEditor({
       setCatalogError(`Tu plan permite hasta ${limits.maxProducts} productos.`)
       return
     }
-    const name =
-      nameInput != null
-        ? sanitizePlainText(nameInput, SANITIZE_LIMITS.productName)
-        : promptPlainText('Nombre del producto', SANITIZE_LIMITS.productName)
+    const name = sanitizePlainText(nameInput ?? '', SANITIZE_LIMITS.productName)
     if (!name) return
 
-    const priceStr = priceInput ?? prompt('Precio (número)', '0')
-    if (priceStr == null) return
+    const priceStr = priceInput ?? ''
     const price = Number(priceStr.replace(',', '.').trim())
     if (!Number.isFinite(price) || price < 0) {
       setCatalogError('Ingresá un precio válido (número mayor o igual a 0).')
@@ -310,20 +297,33 @@ export function CatalogEditor({
   }
 
   async function editCategoryName(categoryId: string, current: string) {
-    const name = promptPlainText('Nombre de la categoría', SANITIZE_LIMITS.categoryName, current)
-    if (!name || name === current) return
+    setEditingCategory({ id: categoryId, name: current })
+  }
+
+  async function saveCategoryName() {
+    if (!editingCategory) return
+    const name = sanitizePlainText(editingCategory.name, SANITIZE_LIMITS.categoryName)
+    if (!name) {
+      setCatalogError('Ingresá un nombre válido para la categoría.')
+      return
+    }
+    if (name === categories.find((category) => category.id === editingCategory.id)?.name) {
+      setEditingCategory(null)
+      return
+    }
     setBusy(true)
     setCatalogError(null)
     const { error } = await sb
       .from('categories')
       .update({ name })
-      .eq('id', categoryId)
+      .eq('id', editingCategory.id)
       .eq('shop_id', shop.id)
     setBusy(false)
     if (error) {
       setCatalogError(error.message)
       return
     }
+    setEditingCategory(null)
     await publishCatalog()
   }
 
@@ -480,6 +480,31 @@ export function CatalogEditor({
                     Eliminar categoría
                   </button>
                 </div>
+                {editingCategory?.id === cat.id && (
+                  <form
+                    className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-3"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void saveCategoryName()
+                    }}
+                  >
+                    <label className="block text-sm text-zinc-300" htmlFor={`edit-category-${cat.id}`}>
+                      Nombre de la categoría
+                    </label>
+                    <input
+                      id={`edit-category-${cat.id}`}
+                      className="input mt-2"
+                      value={editingCategory.name}
+                      maxLength={SANITIZE_LIMITS.categoryName}
+                      onChange={(event) => setEditingCategory({ ...editingCategory, name: event.target.value })}
+                      autoFocus
+                    />
+                    <div className="mt-3 flex gap-2">
+                      <button type="submit" disabled={busy} className="btn-primary text-sm">Guardar nombre</button>
+                      <button type="button" disabled={busy} onClick={() => setEditingCategory(null)} className="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800">Cancelar</button>
+                    </div>
+                  </form>
+                )}
                 {pendingDeleteCategoryId === cat.id && (
                   <div className="rounded-lg border border-red-900/60 bg-red-950/20 p-3">
                     <p className="text-sm text-red-200">

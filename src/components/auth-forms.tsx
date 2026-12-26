@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/browser'
 import { slugify } from '@/lib/format'
 import { authConfirmUrl } from '@/lib/publicUrl'
 import { pendingShopToUserMetadata } from '@/lib/pending-registration'
+import { resolveLoginEmail } from '@/app/actions/auth'
 import Link from 'next/link'
 import { RubroField } from '@/components/rubro-field'
 import { RegisterPendingEmail } from '@/components/register-pending-email'
@@ -36,7 +37,7 @@ export function LoginForm({
   initialError?: string
 }) {
   const router = useRouter()
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(initialError ?? null)
   const [loading, setLoading] = useState(false)
@@ -46,6 +47,12 @@ export function LoginForm({
     setLoading(true)
     setError(null)
     const sb = createClient()
+    const email = await resolveLoginEmail(identifier)
+    if (!email) {
+      setLoading(false)
+      setError('No encontramos esa cuenta. Revisá tu correo o el usuario de tu tienda.')
+      return
+    }
     const { error: err } = await sb.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (err) {
@@ -61,13 +68,15 @@ export function LoginForm({
       <h1 className="text-xl font-bold">Entrar a Mendoshop</h1>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <label className="block text-sm">
-        Email
+        Correo o usuario de tu tienda
         <input
           className="input mt-1"
-          type="email"
+          type="text"
           required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="tu@email.com o andy"
         />
       </label>
       <label className="block text-sm">
@@ -110,6 +119,7 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
   const [loading, setLoading] = useState(false)
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [createdShop, setCreatedShop] = useState<{ shopName: string; shopSlug: string } | null>(null)
+  const [step, setStep] = useState(0)
   const { cleanSlug, slugTaken, slugChecking, slugTakenMessage } = useShopSlugAvailability(slug)
   const emailInvalid = email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 
@@ -120,11 +130,25 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const cleanSlug = slugify(slug)
+    if (step < 5) {
+      setError(null)
+      const checks = [
+        ownerName.trim() ? null : 'Contanos tu nombre para seguir.',
+        shopName.trim() ? null : 'Ingresá el nombre de tu tienda.',
+        cleanSlug.length >= 3 ? (slugTaken ? slugTakenMessage : null) : 'El link debe tener al menos 3 caracteres.',
+        whatsapp.replace(/\D/g, '').replace(/^549/, '').length >= 10 ? null : 'Ingresá un WhatsApp válido después del prefijo +549.',
+        null,
+      ]
+      if (checks[step]) { setError(checks[step]); return }
+      if (step === 2 && slugChecking) return
+      setStep((current) => current + 1)
+      return
+    }
     setLoading(true)
     setError(null)
     const sb = createClient()
-    const cleanSlug = slugify(slug)
-    const wa = whatsapp.replace(/\D/g, '')
+    const wa = `549${whatsapp.replace(/\D/g, '').replace(/^549/, '')}`
 
     if (cleanSlug.length < 3) {
       setError('El link de tu tienda debe tener al menos 3 caracteres (solo letras, números y guiones).')
@@ -210,6 +234,15 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
     return <RegisterPendingEmail email={pendingEmail} />
   }
 
+  const stepContent = [
+    <div className="space-y-2" key="name"><RegistrationStepQuestion>Primero… ¿cuál es tu nombre?</RegistrationStepQuestion><RegistrationIconInput icon={<PersonIcon />} label="Nombre y apellido"><input autoFocus className="input" required value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Tu nombre" autoComplete="name" /></RegistrationIconInput></div>,
+    <div className="space-y-2" key="shop"><RegistrationStepQuestion>Y ahora… ¿cómo se llama tu tienda?</RegistrationStepQuestion><RegistrationIconInput icon={<StoreIcon />} label="Nombre de tu tienda"><input autoFocus className="input" required value={shopName} onChange={(e) => onShopNameChange(e.target.value)} placeholder="Mi tienda" autoComplete="organization" /></RegistrationIconInput></div>,
+    <RegistrationUrlField key="slug" slug={slug} slugTaken={slugTaken} slugChecking={slugChecking} cleanSlug={cleanSlug} slugTakenMessage={slugTakenMessage} disabled={loading} onSlugChange={(value) => { setSlug(slugify(value)); if (error === slugTakenMessage) setError(null) }} />,
+    <div className="space-y-2" key="whatsapp"><RegistrationStepQuestion>¿A qué WhatsApp te escriben tus clientes?</RegistrationStepQuestion><RegistrationIconInput icon={<WhatsAppIcon />} label="WhatsApp de Argentina" hint="Escribí los números después del 549. Ejemplo: 2615000000."><input autoFocus className="input" required inputMode="numeric" placeholder="2615000000" value={whatsapp.replace(/^549/, '')} onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, '').replace(/^549/, ''))} /></RegistrationIconInput></div>,
+    <div className="space-y-2" key="rubro"><RegistrationStepQuestion>¿A qué se dedica tu tienda?</RegistrationStepQuestion><RegistrationFieldHint>Es opcional y ayuda a tus clientes a encontrarte.</RegistrationFieldHint><RubroField value={rubro} onChange={setRubro} fieldId="register-rubro" /></div>,
+    <div className="space-y-4" key="access"><RegistrationStepQuestion>Por último… ¿cómo vas a entrar a tu cuenta?</RegistrationStepQuestion><RegistrationIconInput icon={<MailIcon />} label="Tu email"><input autoFocus className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@email.com" autoComplete="email" /></RegistrationIconInput>{emailInvalid && <p className="text-xs text-amber-300">Este no parece un correo válido.</p>}<RegistrationIconInput icon={<LockIcon />} label="Contraseña" hint="Mínimo 6 caracteres."><input className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete="new-password" /></RegistrationIconInput></div>,
+  ]
+
   return (
     <form onSubmit={onSubmit}>
       <RegistrationCard>
@@ -222,6 +255,9 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
           )}
           {error && <p className="text-sm text-red-400">{error}</p>}
 
+          <div className="mb-5 flex items-center justify-between text-xs text-zinc-500"><span>Paso {step + 1} de 6</span><div className="ml-4 flex flex-1 gap-1">{stepContent.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-zinc-700'}`} />)}</div></div>
+          {stepContent[step]}
+          {/*
           <div className="space-y-2">
             <RegistrationStepQuestion>Primero… ¿cómo te llamás?</RegistrationStepQuestion>
             <RegistrationIconInput icon={<PersonIcon />} label="Nombre y apellido">
@@ -267,8 +303,8 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
             <RegistrationStepQuestion>¿Dónde te escriben tus clientes?</RegistrationStepQuestion>
             <RegistrationIconInput
               icon={<WhatsAppIcon />}
-              label="WhatsApp (con código de país)"
-              hint="Ejemplo: 5492615000000. Solo números, sin espacios."
+              label="WhatsApp de Argentina"
+              hint="Escribí los números después del 549. Ejemplo: 2615000000."
             >
               <input
                 className="input"
@@ -314,13 +350,17 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
             />
           </RegistrationIconInput>
 
+          */}
+          <div className="mt-6 flex gap-3">
+          {step > 0 && <button type="button" className="btn-secondary-outline flex-1" onClick={() => { setError(null); setStep((current) => current - 1) }}>Atrás</button>}
           <button
             type="submit"
-            disabled={loading || slugChecking || slugTaken || cleanSlug.length < 3}
-            className="btn-primary w-full py-3 text-base"
+            disabled={loading || (step === 2 && (slugChecking || slugTaken || cleanSlug.length < 3))}
+            className="btn-primary flex-1 py-3 text-base"
           >
-            {loading ? 'Creando tu tienda…' : 'Continuar'}
+            {loading ? 'Creando tu tienda…' : step < 5 ? 'Siguiente' : 'Crear mi tienda'}
           </button>
+          </div>
         </div>
         <RegistrationFooterLink text="¿Ya tenés tu cuenta?" linkText="Ingresar acá" href="/login" />
       </RegistrationCard>

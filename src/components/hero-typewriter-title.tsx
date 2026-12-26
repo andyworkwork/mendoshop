@@ -13,8 +13,6 @@ export function HeroTypewriterTitle() {
   const [done, setDone] = useState(false)
 
   useEffect(() => {
-    setCount(0)
-    setDone(false)
     let i = 0
     const timer = window.setInterval(() => {
       i += 1

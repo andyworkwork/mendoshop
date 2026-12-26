@@ -57,7 +57,7 @@ export function ShopSettingsForm({ shop }: { shop: ShopRow }) {
         <SettingsCollapsible
           title="Datos de la tienda"
           subtitle={shopPublicUrl(shop.slug)}
-          defaultOpen={false}
+          defaultOpen
         >
           <div className="space-y-3">
             <label className="block text-sm">

@@ -189,7 +189,7 @@ export function AdminHomeCarouselPicker({ initialSelectedIds, initialShops }: Pr
           type="button"
           className="btn-secondary-outline px-4 py-2 text-sm"
           disabled={busy}
-          onClick={() => void useProDefaults()}
+          onClick={useProDefaults}
         >
           Usar solo Pro (automático)
         </button>

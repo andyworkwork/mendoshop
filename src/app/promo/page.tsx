@@ -23,7 +23,7 @@ export default async function PromoPage({ searchParams }: Props) {
   const params = await searchParams
 
   return (
-    <div className="relative min-h-screen mendoshop-page-bg">
+    <div className="relative min-h-screen mendoshop-page-bg promo-page">
       <MendoshopPageBackground />
       <div className="relative z-10">
         <SiteHeader />
@@ -97,7 +97,7 @@ export default async function PromoPage({ searchParams }: Props) {
         </section>
 
         {/* Steps */}
-        <section className="mx-auto max-w-5xl px-4 py-14">
+        <section className="promo-steps mx-auto max-w-5xl px-4 py-14">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">Empezá en 3 pasos</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[
@@ -119,7 +119,7 @@ export default async function PromoPage({ searchParams }: Props) {
             ].map((item) => (
               <article key={item.step} className="card space-y-3">
                 <p className="text-3xl font-bold text-brand">{item.step}</p>
-                <h3 className="text-lg font-semibold text-white">{item.title}</h3>
+                <h3 className="promo-step-title text-lg font-semibold text-white">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-zinc-400">{item.text}</p>
               </article>
             ))}
@@ -172,7 +172,7 @@ export default async function PromoPage({ searchParams }: Props) {
 
         {/* Benefits */}
         <section className="mx-auto max-w-5xl px-4 pb-14">
-          <div className="card grid gap-8 lg:grid-cols-2">
+          <div className="promo-benefits card grid gap-8 lg:grid-cols-2">
             <div className="space-y-4">
               <h2 className="text-2xl font-bold text-white">Qué incluye la prueba gratis</h2>
               <ul className="space-y-2">

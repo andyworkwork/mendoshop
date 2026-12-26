@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateShopSlugAdmin } from '@/app/actions/admin'
 import { slugify } from '@/lib/format'
@@ -31,12 +31,6 @@ export function AdminChangeShopUrlDialog({
   const slugValid = cleanSlug.length >= 3
   const slugChanged = slugValid && cleanSlug !== currentSlug
 
-  useEffect(() => {
-    if (!open) return
-    setSlugInput(currentSlug)
-    setShowConfirm(false)
-    setError(null)
-  }, [open, currentSlug])
 
   if (!open) return null
 

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { signOutAction } from '@/app/actions/shop'
 import { MendoshopLogoLink } from '@/components/mendoshop-logo'
 import { SiteNavLink } from '@/components/site-nav-link'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { getSessionNavState } from '@/lib/session-nav'
 
 export async function SiteHeader() {
@@ -30,6 +31,7 @@ export async function SiteHeader() {
           </div>
 
           <div className="site-header-bar__nav-row site-header-bar__nav-row--secondary">
+            <ThemeToggle />
             {loggedIn ? (
               <>
                 {hasShop && (

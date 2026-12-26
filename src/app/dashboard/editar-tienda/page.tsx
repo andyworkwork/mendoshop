@@ -16,12 +16,18 @@ export default async function EditarTiendaPage() {
 
   return (
     <Suspense fallback={<p className="text-sm text-zinc-500">Cargando editor…</p>}>
-      <StoreEditor
-        shop={shop}
-        categories={categories}
-        productCount={productCount}
-        templateOnboardingDone={templateOnboardingDone}
-      />
+      <div className="space-y-2">
+        <div>
+          <h1 className="text-2xl font-bold">Diseño de tu tienda</h1>
+          <p className="mt-1 text-sm text-zinc-400">Probá cambios en la vista previa. Podés actualizar colores, portada y productos destacados.</p>
+        </div>
+        <StoreEditor
+          shop={shop}
+          categories={categories}
+          productCount={productCount}
+          templateOnboardingDone={templateOnboardingDone}
+        />
+      </div>
     </Suspense>
   )
 }

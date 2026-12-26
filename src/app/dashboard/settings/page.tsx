@@ -5,7 +5,10 @@ export default async function DashboardSettingsPage() {
   const shop = await requireDashboardShop()
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Ajustes</h1>
+      <div>
+        <h1 className="text-2xl font-bold">Pedidos y contacto</h1>
+        <p className="mt-1 text-sm text-zinc-400">Revisá los datos que ven tus clientes y el WhatsApp que recibe los pedidos.</p>
+      </div>
       <ShopSettingsForm shop={shop} />
     </div>
   )

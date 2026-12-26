@@ -17,6 +17,18 @@
   --shop-bg-pattern-dot: var(--brand-orange);
 }
 
+html[data-theme='light'] {
+  --brand-orange: #e99b20;
+  --brand-ink: #f3efe7;
+  --brand-white: #292722;
+  --brand-coral: #c78318;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 body {
   @apply antialiased;
   background-color: var(--brand-ink);
@@ -43,6 +55,94 @@ body {
   position: relative;
   isolation: isolate;
   background-color: var(--brand-ink);
+}
+
+html[data-theme='light'] body {
+  background-color: #f3efe7;
+  color: #292722;
+}
+
+html[data-theme='light'] .mendoshop-page-bg,
+html[data-theme='light'] .dashboard-page-bg {
+  background-color: #f3efe7;
+  background-image: none;
+}
+
+html[data-theme='light'] .site-header-bar {
+  color: #292722;
+}
+
+html[data-theme='light'] header:has(.site-header-bar) {
+  border-color: #d9d0c1;
+  background-color: #faf7f0;
+}
+
+html[data-theme='light'] .card,
+html[data-theme='light'] .registration-card {
+  border-color: #d9d0c1;
+  background-color: #faf7f0;
+  color: #292722;
+  box-shadow: 0 8px 24px rgb(41 39 34 / 6%);
+}
+
+html[data-theme='light'] .registration-card-header,
+html[data-theme='light'] .registration-card-footer {
+  border-color: #d9d0c1;
+}
+
+html[data-theme='light'] .input {
+  border-color: #d9d0c1;
+  background-color: #faf7f0;
+  color: #292722;
+}
+
+html[data-theme='light'] .theme-toggle {
+  color: #292722;
+  border-color: #d9d0c1;
+  background-color: #e9e2d5;
+}
+
+html[data-theme='light'] .site-header-bar .caps-nav-btn--active-glass {
+  color: #777166;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+html[data-theme='light'] .prices-page .text-white {
+  color: #292722;
+}
+
+html[data-theme='light'] .prices-page .text-zinc-200,
+html[data-theme='light'] .prices-page .text-zinc-300 {
+  color: #49463f;
+}
+
+html[data-theme='light'] .prices-page .text-zinc-400,
+html[data-theme='light'] .prices-page .text-zinc-500 {
+  color: #777166;
+}
+
+html[data-theme='light'] .prices-page li.rounded-xl {
+  border-color: #d9d0c1;
+  background-color: #e9e2d5;
+}
+
+html[data-theme='light'] .promo-steps .promo-step-title,
+html[data-theme='light'] .promo-benefits h2,
+html[data-theme='light'] .promo-benefits h3,
+html[data-theme='light'] .promo-benefits .text-white {
+  color: #292722;
+}
+
+html[data-theme='light'] .promo-steps p.text-zinc-400,
+html[data-theme='light'] .promo-benefits li,
+html[data-theme='light'] .promo-benefits p.text-zinc-400 {
+  color: #625d53;
+}
+
+html[data-theme='light'] .promo-benefits > div:last-child {
+  border-color: #d9d0c1;
+  background-color: #e9e2d5;
 }
 
 /* Panel dashboard: misma paleta que la home (naranja + coral sobre fondo oscuro). */
