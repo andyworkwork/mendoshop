@@ -30,6 +30,16 @@ function DashboardNavIcon({ name }: { name: (typeof links)[number]['icon'] }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">{paths[name]}</svg>
 }
 
+function DashboardUtilityIcon({ name }: { name: 'store' | 'home' | 'admin' | 'logout' }) {
+  const paths = {
+    store: <><path d="M4 10.5h16v9H4zM3 10.5l2-6h14l2 6" /><path d="M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 19.5v-5h6v5" /></>,
+    home: <><path d="m3.5 10 8.5-7 8.5 7" /><path d="M5.5 9v11h13V9M9.5 20v-6h5v6" /></>,
+    admin: <><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z" /><path d="m9 12 2 2 4-4" /></>,
+    logout: <><path d="M14 8l4 4-4 4M18 12H8" /><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" /></>,
+  }
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-[18px] w-[18px] shrink-0">{paths[name]}</svg>
+}
+
 function isNavActive(pathname: string, href: string): boolean {
   if (href === '/dashboard') return pathname === '/dashboard'
   return pathname === href || pathname.startsWith(`${href}/`)
@@ -83,23 +93,23 @@ export function DashboardShell({
             )
           })}
         </nav>
-        <div className={`mt-auto space-y-0.5 border-t border-zinc-800 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
+        <div className={`mt-auto space-y-0.5 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
           <a href={vitrinaUrl} target="_blank" rel="noopener noreferrer" title={expanded ? undefined : 'Ver mi tienda'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}>
-            <span className="flex h-[18px] w-[18px] items-center justify-center text-base" aria-hidden>↗</span>
+            <DashboardUtilityIcon name="store" />
             {expanded && <span>Ver mi tienda</span>}
           </a>
           <Link href="/" title={expanded ? undefined : 'Sitio público'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}>
-            <span className="flex h-[18px] w-[18px] items-center justify-center text-base" aria-hidden>⌂</span>
+            <DashboardUtilityIcon name="home" />
             {expanded && <span>Sitio público</span>}
           </Link>
-          {platformAdmin && <Link href="/admin" title={expanded ? undefined : 'Panel admin'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><span aria-hidden>⚙</span>{expanded && <span>Panel admin</span>}</Link>}
+          {platformAdmin && <Link href="/admin" title={expanded ? undefined : 'Panel admin'} className={`dashboard-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><DashboardUtilityIcon name="admin" />{expanded && <span>Panel admin</span>}</Link>}
           {expanded && <div className="truncate px-3 pb-2 pt-3 text-xs text-zinc-500">{userEmail}</div>}
           <div className={`flex min-h-10 items-center ${expanded ? 'justify-between px-3' : 'justify-center'}`} title="Cambiar tema">
             <ThemeToggle />
             {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
           </div>
           <form action={signOutAction}>
-            <button type="submit" title={expanded ? undefined : 'Salir'} className={`dashboard-sidebar-link w-full text-left ${expanded ? '' : 'justify-center px-0'}`}>{expanded ? 'Salir' : '↪'}</button>
+            <button type="submit" title={expanded ? undefined : 'Salir'} className={`dashboard-sidebar-link w-full text-left ${expanded ? '' : 'justify-center px-0'}`}><DashboardUtilityIcon name="logout" />{expanded && <span>Salir</span>}</button>
           </form>
         </div>
       </aside>

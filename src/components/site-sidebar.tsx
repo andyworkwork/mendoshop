@@ -15,11 +15,12 @@ const links = [
 
 function SidebarIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
-    stores: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M8 4v6m8-6v6M8 14h3m2 0h3" /></>,
-    prices: <><path d="M12 2v20m5-16H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></>,
-    promo: <><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></>,
+    stores: <><path d="M4 10.5h16v9H4zM3 10.5l2-6h14l2 6" /><path d="M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 19.5v-5h6v5" /></>,
+    prices: <><path d="M12 2.75v18.5" /><path d="M17.5 6.5c-.8-1.5-2.7-2.5-5.4-2.5-3 0-5.1 1.5-5.1 3.8 0 5.2 10 2.1 10 7.2 0 2.4-2.1 4-5.2 4-2.5 0-4.6-.9-5.8-2.6" /></>,
+    promo: <><path d="m12 3 2.5 5.1 5.7.8-4.1 4 .9 5.7-5-2.7-5 2.7.9-5.7-4.1-4 5.7-.8L12 3Z" /><path d="m18.5 3 .6 1.3 1.4.2-1 .9.2 1.4-1.2-.7-1.2.7.2-1.4-1-.9 1.4-.2.6-1.3Z" /></>,
     shop: <><path d="M3 10h18l-1.5-6h-15L3 10Z" /><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></>,
-    login: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6" /></>,
+    login: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5" /></>,
+    logout: <><path d="M14 8l4 4-4 4M18 12H8" /><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" /></>,
     create: <><path d="M12 5v14M5 12h14" /><circle cx="12" cy="12" r="9" /></>,
     admin: <><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z" /><path d="m9 12 2 2 4-4" /></>,
   }
@@ -67,7 +68,7 @@ export function SiteSidebar({
         })}
       </nav>
 
-      <div className={`mt-auto space-y-0.5 border-t border-zinc-800 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
+      <div className={`mt-auto space-y-0.5 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
         {hasShop && <Link href="/dashboard" title={expanded ? undefined : 'Mi tienda'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="shop" />{expanded && <span>Mi tienda</span>}</Link>}
         {admin && <Link href="/admin" title={expanded ? undefined : 'Administración'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="admin" />{expanded && <span>Administración</span>}</Link>}
         {loggedIn ? (
@@ -78,7 +79,7 @@ export function SiteSidebar({
               {expanded && <span className="text-sm text-zinc-400">Modo claro/oscuro</span>}
             </div>
             <form action={signOutAction}>
-              <button type="submit" title={expanded ? undefined : 'Salir'} className={`site-sidebar-link w-full ${expanded ? 'text-left' : 'justify-center px-0'}`}><SidebarIcon name="login" />{expanded && <span>Salir</span>}</button>
+              <button type="submit" title={expanded ? undefined : 'Salir'} className={`site-sidebar-link w-full ${expanded ? 'text-left' : 'justify-center px-0'}`}><SidebarIcon name="logout" />{expanded && <span>Salir</span>}</button>
             </form>
           </>
         ) : (
