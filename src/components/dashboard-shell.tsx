@@ -48,12 +48,12 @@ export function DashboardShell({
   const pathname = usePathname()
   const vitrinaUrl = shopPublicUrl(shop.slug)
   const [expanded, setExpanded] = useState(false)
-  const sidebarWidth = expanded ? 'md:w-64' : 'md:w-[5.25rem]'
-  const contentOffset = expanded ? 'md:pl-64' : 'md:pl-[5.25rem]'
+  const sidebarWidth = expanded ? 'w-64' : 'w-[4.5rem]'
+  const contentOffset = expanded ? 'pl-64' : 'pl-[4.5rem]'
 
   return (
     <div className="dashboard-page-bg min-h-screen">
-      <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-zinc-800 bg-zinc-950 p-3 transition-[width] duration-200 md:flex ${sidebarWidth}`}>
+      <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-30 flex flex-col border-r border-zinc-800 bg-zinc-950 p-2 transition-[width] duration-200 sm:p-3 ${sidebarWidth}`}>
         <div className={`flex min-h-[5.25rem] items-center border-b border-zinc-800 pb-3 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-2'}`}>
           <MendoshopLogoLink size={40} className="h-10 w-10 shrink-0" />
           <div className={`min-w-0 ${expanded ? '' : 'max-w-full text-center'}`} title={shop.name}>
@@ -100,24 +100,6 @@ export function DashboardShell({
       </aside>
 
       <div className={`min-h-screen transition-[padding] duration-200 ${contentOffset}`}>
-        <header className="dashboard-mobile-header sticky top-0 z-20 border-b border-zinc-800 bg-zinc-950/95 md:hidden">
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <MendoshopLogoLink size={34} className="h-[34px] w-[34px] shrink-0" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-zinc-100">{shop.name}</p>
-                <p className="truncate text-[11px] text-zinc-500">{userEmail}</p>
-              </div>
-            </div>
-            <a href={vitrinaUrl} target="_blank" rel="noopener noreferrer" className="caps-nav-btn caps-nav-btn--cta px-3 py-2">Ver tienda ↗</a>
-          </div>
-          <nav className="flex gap-1 overflow-x-auto border-t border-zinc-800 px-3 py-2" aria-label="Secciones del panel">
-            {links.map((l) => {
-              const active = isNavActive(pathname, l.href)
-              return <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined} className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold ${active ? 'bg-brand/15 text-brand' : 'text-zinc-400'}`}>{l.label}</Link>
-            })}
-          </nav>
-        </header>
         <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
       </div>
     </div>
