@@ -73,14 +73,106 @@ html[data-theme='light'] .site-header-bar {
 }
 
 body:has(.site-global-sidebar) {
-  padding-left: var(--site-sidebar-width, 4.5rem);
+  padding-left: 4.5rem;
   transition: padding-left 200ms ease;
+}
+
+body:has(.site-global-sidebar .site-sidebar-disclosure[open]) {
+  padding-left: 15rem;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) {
+  width: 15rem;
+}
+
+.site-sidebar-brand {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-brand {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.site-sidebar-shop-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  font-size: 0.625rem;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-shop-name {
+  display: block;
+  flex: 1;
+  text-align: left;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .site-sidebar-toggle {
   width: 100%;
   min-width: 2.5rem;
   justify-content: center;
+}
+
+.site-sidebar-toggle::-webkit-details-marker,
+.site-sidebar-toggle::marker {
+  display: none;
+  content: '';
+}
+
+.site-sidebar-close-label,
+.site-sidebar-item-label {
+  display: none;
+}
+
+.site-sidebar-open-label {
+  display: inline;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-open-label {
+  display: none;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-close-label,
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-item-label {
+  display: inline;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-toggle {
+  justify-content: space-between;
+  padding-inline: 0.75rem;
+}
+
+.site-sidebar-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-toggle-icon {
+  transform: none;
+}
+
+.site-global-sidebar:not(:has(.site-sidebar-disclosure[open])) .site-sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.site-global-sidebar:not(:has(.site-sidebar-disclosure[open])) .site-sidebar-theme {
+  justify-content: center;
+}
+
+.site-global-sidebar:has(.site-sidebar-disclosure[open]) .site-sidebar-theme {
+  justify-content: space-between;
+  padding-inline: 0.75rem;
 }
 
 .site-sidebar-link {
