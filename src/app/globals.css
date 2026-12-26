@@ -73,13 +73,14 @@ html[data-theme='light'] .site-header-bar {
 }
 
 body:has(.site-global-sidebar) {
-  padding-left: 4.5rem;
+  padding-left: var(--site-sidebar-width, 4.5rem);
+  transition: padding-left 200ms ease;
 }
 
 .site-sidebar-toggle {
   width: 100%;
-  font-size: 1.5rem;
-  line-height: 1;
+  min-width: 2.5rem;
+  justify-content: center;
 }
 
 .site-sidebar-link {

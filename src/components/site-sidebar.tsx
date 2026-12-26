@@ -46,17 +46,22 @@ export function SiteSidebar({
   if (pathname.startsWith('/dashboard') || (pathname.startsWith('/admin') && !adminPanel)) return null
 
   return (
-    <aside className={`site-global-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-800 bg-zinc-950/95 p-2 text-zinc-100 shadow-xl backdrop-blur-xl transition-[width] duration-200 sm:p-3 ${expanded ? 'w-60' : 'w-[4.5rem]'}`}>
+    <aside data-expanded={expanded} className={`site-global-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-800 bg-zinc-950/95 p-2 text-zinc-100 shadow-xl backdrop-blur-xl transition-[width] duration-200 sm:p-3 ${expanded ? 'w-60' : 'w-[4.5rem]'}`}>
       <div className={`flex min-h-[4.75rem] items-center border-b border-zinc-800 pb-2 ${expanded ? 'gap-3 px-1' : 'flex-col justify-center gap-1'}`}>
         <MendoshopLogoLink size={40} priority className="h-10 w-10 shrink-0" />
         {shopName && <p title={shopName} className={`font-semibold text-zinc-100 ${expanded ? 'truncate text-sm' : 'line-clamp-2 max-w-full text-center text-[10px] leading-tight'}`}>{shopName}</p>}
       </div>
 
-      <button type="button" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} className={`site-sidebar-toggle mt-2 flex h-9 items-center rounded-xl text-zinc-300 hover:bg-white/10 hover:text-white ${expanded ? 'justify-end px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-5 w-5 transition-transform ${expanded ? '' : 'rotate-180'}`}><path d="m14 18-6-6 6-6" /><path d="M20 12H8" /></svg>
+      <button type="button" onClick={() => {
+        const nextExpanded = !expanded
+        setExpanded(nextExpanded)
+        document.body.style.setProperty('--site-sidebar-width', nextExpanded ? '15rem' : '4.5rem')
+      }} aria-label={expanded ? 'Contraer menú' : 'Expandir menú'} aria-expanded={expanded} aria-controls="site-sidebar-navigation" className={`site-sidebar-toggle mt-2 flex h-10 items-center rounded-xl border border-zinc-800 bg-white/[0.03] text-zinc-300 hover:bg-white/10 hover:text-white ${expanded ? 'justify-between px-3' : 'justify-center'}`} title={expanded ? 'Contraer menú' : 'Expandir menú'}>
+        {expanded && <span className="text-xs font-medium text-zinc-400">Contraer menú</span>}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-5 w-5 transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16m4-8h5m-3-2 3 2-3 2" /></svg>
       </button>
 
-      <nav className="mt-2 space-y-0.5" aria-label="Navegación principal">
+      <nav id="site-sidebar-navigation" className="mt-2 space-y-0.5" aria-label="Navegación principal">
         {links.map((item) => {
           const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`))
           return (
@@ -68,7 +73,7 @@ export function SiteSidebar({
         })}
       </nav>
 
-      <div className={`mt-auto space-y-0.5 pt-2 ${expanded ? '' : 'flex flex-col items-center'}`}>
+      <div className={`mt-2 space-y-0.5 ${expanded ? '' : 'flex flex-col items-center'}`}>
         {hasShop && <Link href="/dashboard" title={expanded ? undefined : 'Mi tienda'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="shop" />{expanded && <span>Mi tienda</span>}</Link>}
         {admin && <Link href="/admin" title={expanded ? undefined : 'Administración'} className={`site-sidebar-link ${expanded ? '' : 'justify-center px-0'}`}><SidebarIcon name="admin" />{expanded && <span>Administración</span>}</Link>}
         {loggedIn ? (
