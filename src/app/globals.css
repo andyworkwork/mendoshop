@@ -329,8 +329,111 @@ html[data-theme='light'] .promo-benefits > div:last-child {
 
 .dashboard-sidebar-toggle {
   width: 100%;
-  font-size: 1.5rem;
-  line-height: 1;
+  min-width: 2.5rem;
+  justify-content: center;
+}
+
+.dashboard-sidebar-toggle::-webkit-details-marker,
+.dashboard-sidebar-toggle::marker {
+  display: none;
+  content: '';
+}
+
+.dashboard-sidebar-close-label,
+.dashboard-sidebar-item-label,
+.dashboard-sidebar-brand-caption,
+.dashboard-sidebar-section-label,
+.dashboard-sidebar-user-email {
+  display: none;
+}
+
+.dashboard-sidebar-open-label {
+  display: inline;
+}
+
+.dashboard-sidebar-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar {
+  width: 16rem;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) > .dashboard-shell-content {
+  padding-left: 16rem;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-open-label {
+  display: none;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-close-label,
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-item-label,
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-section-label,
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-user-email {
+  display: block;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-toggle {
+  justify-content: space-between;
+  padding-inline: 0.75rem;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-toggle-icon {
+  transform: none;
+}
+
+.dashboard-sidebar-brand {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+}
+
+.dashboard-sidebar-brand-copy {
+  max-width: 100%;
+  text-align: center;
+}
+
+.dashboard-sidebar-shop-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.625rem;
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dashboard-sidebar:not(:has(.dashboard-sidebar-disclosure[open])) .dashboard-sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.dashboard-sidebar:not(:has(.dashboard-sidebar-disclosure[open])) .dashboard-sidebar-theme {
+  justify-content: center;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-brand {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-brand-copy {
+  flex: 1;
+  text-align: left;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-shop-name {
+  display: block;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-page-bg:has(.dashboard-sidebar-disclosure[open]) .dashboard-sidebar-theme {
+  justify-content: space-between;
+  padding-inline: 0.75rem;
 }
 
 .shop-profile-card {
