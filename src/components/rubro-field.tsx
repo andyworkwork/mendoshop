@@ -17,7 +17,7 @@ export function RubroField({
   hint = 'Elegí un rubro de la lista o escribí el tuyo.',
 }: RubroFieldProps) {
   const listId = `${fieldId}-presets`
-  const selectValue = (RUBRO_PRESET_OPTIONS as readonly string[]).includes(value) ? value : ''
+  const selectValue = RUBRO_PRESET_OPTIONS.includes(value) ? value : ''
 
   return (
     <div className="mt-1 space-y-2">

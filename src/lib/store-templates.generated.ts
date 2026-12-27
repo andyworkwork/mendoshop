@@ -19,13 +19,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/accesorios-de-celular-1.webp",
     "defaults": {
       "templateId": "accesorios-de-celular",
-      "primary": "#ff630a",
-      "accent": "#048b75",
-      "productFrame": "#ebcfcd",
-      "titleColor": "#3a2f2e",
+      "primary": "#2456c9",
+      "accent": "#1b2a4a",
+      "productFrame": "#ffffff",
+      "titleColor": "#16213a",
       "background": "light",
       "backgroundColors": {
-        "light": "#ebebeb"
+        "light": "#f3f5f9"
       }
     }
   },
@@ -37,31 +37,31 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/alimento-de-mascota-1.webp",
     "defaults": {
       "templateId": "alimento-de-mascota",
-      "primary": "#c58500",
-      "accent": "#04788b",
-      "productFrame": "#f2e8d8",
-      "titleColor": "#e8dcc8",
-      "background": "solid",
+      "primary": "#a84b0c",
+      "accent": "#1f4e4a",
+      "productFrame": "#ffffff",
+      "titleColor": "#1d3330",
+      "background": "light",
       "backgroundColors": {
-        "solid": "#08080a"
+        "light": "#f2f5f3"
       }
     }
   },
   {
     "id": "bijuteria",
-    "name": "Bijuteria",
+    "name": "Bijutería",
     "description": "Joyas y accesorios",
     "bannerSrc": "/store-templates/bijuteria-1.webp",
     "carouselSrc": "/hero-carousel-2x/bijuteria-1.webp",
     "defaults": {
       "templateId": "bijuteria",
-      "primary": "#9a7b2e",
-      "accent": "#6b4c9a",
-      "productFrame": "#faf8f5",
-      "titleColor": "#4a3d2a",
-      "background": "light",
+      "primary": "#c6a15b",
+      "accent": "#5e4718",
+      "productFrame": "#fbf8f2",
+      "titleColor": "#f1e6d0",
+      "background": "solid",
       "backgroundColors": {
-        "light": "#f0ebe3"
+        "solid": "#17151a"
       }
     }
   },
@@ -73,13 +73,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/deportivos-1.webp",
     "defaults": {
       "templateId": "deportivos",
-      "primary": "#8B5E3C",
-      "accent": "#1e4d6b",
+      "primary": "#c2410c",
+      "accent": "#1c2733",
       "productFrame": "#ffffff",
-      "titleColor": "#3d2e24",
+      "titleColor": "#1c2733",
       "background": "light",
       "backgroundColors": {
-        "light": "#f8f6f3"
+        "light": "#f2f4f6"
       }
     }
   },
@@ -91,14 +91,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/flores-de-limpiapipas-1.webp",
     "defaults": {
       "templateId": "flores-de-limpiapipas",
-      "primary": "#3974d1",
-      "accent": "#84140b",
-      "productFrame": "#ece8f4",
-      "titleColor": "#d8d4e8",
-      "background": "pattern",
+      "primary": "#f2c230",
+      "accent": "#2a4a7f",
+      "productFrame": "#ffffff",
+      "titleColor": "#1f3660",
+      "background": "light",
       "backgroundColors": {
-        "patternBase": "#14141b",
-        "patternDot": "#3974d1"
+        "light": "#eef3fa"
       }
     }
   },
@@ -110,14 +109,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/manicura-1.webp",
     "defaults": {
       "templateId": "manicura",
-      "primary": "#c9a227",
-      "accent": "#a67c52",
-      "productFrame": "#f5ebe0",
-      "titleColor": "#5c4838",
-      "background": "gradient",
+      "primary": "#9d4a62",
+      "accent": "#6b3245",
+      "productFrame": "#ffffff",
+      "titleColor": "#4a2433",
+      "background": "light",
       "backgroundColors": {
-        "gradientTop": "#e8c89a",
-        "gradientBottom": "#1a1410"
+        "light": "#faf3f3"
       }
     }
   },
@@ -129,14 +127,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/plantas-1.webp",
     "defaults": {
       "templateId": "plantas",
-      "primary": "#67a700",
-      "accent": "#2d6b1a",
-      "productFrame": "#eef4e8",
-      "titleColor": "#c8e0b8",
-      "background": "pattern",
+      "primary": "#2f6b45",
+      "accent": "#234a33",
+      "productFrame": "#ffffff",
+      "titleColor": "#1e3a2a",
+      "background": "light",
       "backgroundColors": {
-        "patternBase": "#151516",
-        "patternDot": "#67a700"
+        "light": "#f1f5ef"
       }
     }
   },
@@ -148,13 +145,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
     "carouselSrc": "/hero-carousel-2x/ropa-1.webp",
     "defaults": {
       "templateId": "ropa",
-      "primary": "#c41e5a",
-      "accent": "#1a1a1a",
-      "productFrame": "#f8f8f8",
-      "titleColor": "#2d2d2d",
+      "primary": "#1f1f22",
+      "accent": "#8a1c46",
+      "productFrame": "#ffffff",
+      "titleColor": "#1f1f22",
       "background": "light",
       "backgroundColors": {
-        "light": "#f2f2f2"
+        "light": "#f5f4f3"
       }
     }
   }
@@ -163,7 +160,7 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
 export const RUBRO_PRESET_OPTIONS = [
   "Accesorios de celular",
   "Alimento de mascota",
-  "Bijuteria",
+  "Bijutería",
   "Deportivos",
   "Flores de limpiapipas",
   "Manicura",

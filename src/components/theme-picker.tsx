@@ -1,7 +1,7 @@
 'use client'
 
-import Image from 'next/image'
 import { SettingsCollapsible } from '@/components/settings-collapsible'
+import { TemplateCard } from '@/components/template-card'
 import { ThemeColorField } from '@/components/theme-color-field'
 import {
   backgroundPreviewStyle,
@@ -17,18 +17,6 @@ import type { ShopBackgroundColors, ShopTheme } from '@/types/shop'
 
 function templateLabel(templateId: string): string {
   return THEME_TEMPLATES.find((t) => t.id === templateId)?.name ?? templateId
-}
-
-function templateSwatches(defaults: ShopTheme) {
-  return [
-    { title: 'Principal (botones)', color: defaults.primary },
-    { title: 'Detalle (nombre y precios)', color: defaults.accent },
-    { title: 'Producto (fondo tarjeta)', color: defaults.productFrame ?? '#f4f4f5' },
-    {
-      title: 'Títulos',
-      color: defaults.titleColor ?? defaults.productFrame ?? '#71717a',
-    },
-  ]
 }
 
 function BackgroundColorFields({
@@ -106,7 +94,7 @@ export function ThemePicker({
   return (
     <div className="space-y-4">
       <p className="text-sm text-zinc-400">
-        Elige tu plantilla y luego personalizalá como quieras!
+        Elegí una plantilla y después ajustá los colores.
       </p>
 
       <SettingsCollapsible
@@ -114,69 +102,14 @@ export function ThemePicker({
         subtitle={selectedName}
         defaultOpen={templatesDefaultOpen}
       >
-        <div className="grid max-h-[360px] gap-3 overflow-y-auto sm:grid-cols-2">
+        <div className="grid max-h-[420px] grid-cols-2 gap-3 overflow-y-auto p-1">
           {THEME_TEMPLATES.map((tpl) => (
-            <button
+            <TemplateCard
               key={tpl.id}
-              type="button"
-              onClick={() =>
-                onChange({
-                  ...tpl.defaults,
-                  productFrame: tpl.defaults.productFrame ?? '#ffffff',
-                  titleColor: tpl.defaults.titleColor ?? tpl.defaults.productFrame ?? '#3f3f46',
-                })
-              }
-              className={`overflow-hidden rounded-xl border text-left transition ${
-                value.templateId === tpl.id
-                  ? 'border-brand ring-2 ring-brand'
-                  : 'border-zinc-700 hover:border-zinc-500'
-              }`}
-            >
-              {tpl.bannerSrc ? (
-                tpl.id === 'minimal' ? (
-                  <div className="flex aspect-[21/9] w-full items-center justify-center bg-zinc-900 p-4">
-                    <Image
-                      src={tpl.bannerSrc}
-                      alt=""
-                      width={180}
-                      height={54}
-                      className="h-12 w-auto max-w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="relative aspect-[21/9] w-full bg-zinc-800">
-                    <Image
-                      src={tpl.bannerSrc}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 50vw, 200px"
-                    />
-                  </div>
-                )
-              ) : (
-                <div
-                  className="aspect-[21/9] w-full"
-                  style={{
-                    background: `linear-gradient(135deg, ${tpl.defaults.primary}, ${tpl.defaults.accent})`,
-                  }}
-                />
-              )}
-              <div className="p-3">
-                <div className="mb-2 flex flex-wrap gap-2">
-                  {templateSwatches(tpl.defaults).map((sw) => (
-                    <span
-                      key={sw.title}
-                      className="h-6 w-6 rounded-full border border-zinc-600"
-                      title={sw.title}
-                      style={{ backgroundColor: sw.color }}
-                    />
-                  ))}
-                </div>
-                <p className="font-medium">{tpl.name}</p>
-                <p className="text-xs text-zinc-500">{tpl.description}</p>
-              </div>
-            </button>
+              template={tpl}
+              selected={value.templateId === tpl.id}
+              onSelect={() => onChange(tpl.defaults)}
+            />
           ))}
         </div>
         {onSave && (

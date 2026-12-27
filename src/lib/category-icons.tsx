@@ -30,6 +30,9 @@ export const CATEGORY_ICON_OPTIONS = [
   { id: 'osito', label: 'Osito' },
   { id: 'tarjetas', label: 'Tarjetas' },
   { id: 'autito', label: 'Autito' },
+  { id: 'pan', label: 'Panadería' },
+  { id: 'hogar', label: 'Hogar / deco' },
+  { id: 'servicio', label: 'Servicios' },
 ] as const
 
 export type CategoryIconId = (typeof CATEGORY_ICON_OPTIONS)[number]['id']
@@ -77,6 +80,9 @@ const icons: Record<CategoryIconId, (p: IconProps) => ReactNode> = {
   osito: TeddyIcon,
   tarjetas: CardsIcon,
   autito: ToyCarIcon,
+  pan: BreadIcon,
+  hogar: LampIcon,
+  servicio: WrenchIcon,
 }
 
 export function CategoryIcon({
@@ -120,7 +126,7 @@ function CoffeeIcon({ className }: IconProps) {
 function FoodIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M8 7h8M6 11h12" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3v11z" />
     </svg>
   )
 }
@@ -204,7 +210,7 @@ function SportIcon({ className }: IconProps) {
 function BeautyIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M14 4l-2 16M6 8h12M8 4h8" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M8 21v-8h8v8H8zM9.5 13V9h5v4M9.5 9V5l5-2v6" />
     </svg>
   )
 }
@@ -237,8 +243,7 @@ function FlorIcon({ className }: IconProps) {
 function RoseIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 11c-2-2-4-1-4 1s2 3 4 1 4-1 4 1-4-1-4-1-4 1M12 11v9M10 20h4" />
-      <path strokeLinecap="round" d="M9 8c0-1.5 1-2.5 3-2.5s3 1 3 2.5" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 6c0 5 1.5 7 5 7s5-2 5-7l-2.5 1.5L12 3 9.5 7.5 7 6zM12 13v8M12 18c-3 0-4-1-4.5-3M12 19c3 0 4-1 4.5-3" />
     </svg>
   )
 }
@@ -330,6 +335,31 @@ function TeddyIcon({ className }: IconProps) {
       <circle cx="12" cy="13" r="5" />
       <path strokeLinecap="round" d="M10 16h4M11 12h.01M13 12h.01" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l-2 3M15 18l2 3" />
+    </svg>
+  )
+}
+
+function BreadIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 19V11a4 4 0 010-7h14a4 4 0 010 7v8H5z" />
+      <path d="M10 9l-1.5 3M15 9l-1.5 3" />
+    </svg>
+  )
+}
+
+function LampIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 3h6l4 9H5l4-9zM12 12v8M8 21h8" />
+    </svg>
+  )
+}
+
+function WrenchIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M14.5 6.5a4.5 4.5 0 015.5-3l-3 3 .5 2.5 2.5.5 1-1a4.5 4.5 0 01-6 5L8 21a2.5 2.5 0 01-4-4l7.5-7a4.5 4.5 0 013-3.5z" />
     </svg>
   )
 }

@@ -26,39 +26,71 @@ const carouselOut = path.join(root, 'public', CAROUSEL_DIR_NAME)
 const BANNER_W = 1080
 const BANNER_H = 520
 
-/** Ajustes manuales cuando la foto lo pide (4 colores de vitrina + fondo). */
+/** Paletas elegidas a mano: botón, detalle y títulos con contraste AA sobre su fondo. */
 const THEME_OVERRIDES = {
-  'deportivos-1': {
-    primary: '#8B5E3C',
-    accent: '#1e4d6b',
+  'accesorios-de-celular-1': {
+    primary: '#2456c9',
+    accent: '#1b2a4a',
     productFrame: '#ffffff',
-    titleColor: '#3d2e24',
+    titleColor: '#16213a',
     background: 'light',
-    backgroundColors: { light: '#f8f6f3' },
+    backgroundColors: { light: '#f3f5f9' },
   },
-  'manicura-1': {
-    primary: '#c9a227',
-    accent: '#a67c52',
-    productFrame: '#f5ebe0',
-    titleColor: '#5c4838',
-    background: 'gradient',
-    backgroundColors: { gradientTop: '#e8c89a', gradientBottom: '#1a1410' },
+  'alimento-de-mascota-1': {
+    primary: '#a84b0c',
+    accent: '#1f4e4a',
+    productFrame: '#ffffff',
+    titleColor: '#1d3330',
+    background: 'light',
+    backgroundColors: { light: '#f2f5f3' },
   },
   'bijuteria-1': {
-    primary: '#9a7b2e',
-    accent: '#6b4c9a',
-    productFrame: '#faf8f5',
-    titleColor: '#4a3d2a',
+    primary: '#c6a15b',
+    accent: '#5e4718',
+    productFrame: '#fbf8f2',
+    titleColor: '#f1e6d0',
+    background: 'solid',
+    backgroundColors: { solid: '#17151a' },
+  },
+  'deportivos-1': {
+    primary: '#c2410c',
+    accent: '#1c2733',
+    productFrame: '#ffffff',
+    titleColor: '#1c2733',
     background: 'light',
-    backgroundColors: { light: '#f0ebe3' },
+    backgroundColors: { light: '#f2f4f6' },
+  },
+  'flores-de-limpiapipas-1': {
+    primary: '#f2c230',
+    accent: '#2a4a7f',
+    productFrame: '#ffffff',
+    titleColor: '#1f3660',
+    background: 'light',
+    backgroundColors: { light: '#eef3fa' },
+  },
+  'manicura-1': {
+    primary: '#9d4a62',
+    accent: '#6b3245',
+    productFrame: '#ffffff',
+    titleColor: '#4a2433',
+    background: 'light',
+    backgroundColors: { light: '#faf3f3' },
+  },
+  'plantas-1': {
+    primary: '#2f6b45',
+    accent: '#234a33',
+    productFrame: '#ffffff',
+    titleColor: '#1e3a2a',
+    background: 'light',
+    backgroundColors: { light: '#f1f5ef' },
   },
   'ropa-1': {
-    primary: '#c41e5a',
-    accent: '#1a1a1a',
-    productFrame: '#f8f8f8',
-    titleColor: '#2d2d2d',
+    primary: '#1f1f22',
+    accent: '#8a1c46',
+    productFrame: '#ffffff',
+    titleColor: '#1f1f22',
     background: 'light',
-    backgroundColors: { light: '#f2f2f2' },
+    backgroundColors: { light: '#f5f4f3' },
   },
 }
 
@@ -74,7 +106,8 @@ const DESCRIPTIONS = {
 }
 
 function rubroName(file) {
-  return file.replace(/\s*\(1\)\.webp$/i, '').trim()
+  const name = file.replace(/\s*\(1\)\.webp$/i, '').trim()
+  return /^bijuteria$/i.test(name) ? 'Bijutería' : name
 }
 
 function descriptionForSlug(slug) {

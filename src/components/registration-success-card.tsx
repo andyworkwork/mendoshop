@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { RegistrationCard, RegistrationHeader } from '@/components/registration-friendly-ui'
-import { shopPublicUrl } from '@/lib/publicUrl'
+import { ONBOARDING_PATH } from '@/lib/onboarding'
 
 export function RegistrationSuccessCard({
   shopName,
@@ -9,38 +9,34 @@ export function RegistrationSuccessCard({
   shopName: string
   shopSlug: string
 }) {
-  const vitrinaUrl = shopPublicUrl(shopSlug)
-
   return (
     <RegistrationCard>
-      <RegistrationHeader title="¡Tu tienda está lista!" subtitle="Cuenta creada con éxito" />
-      <div className="registration-card-body space-y-5 text-center">
-        <p className="text-sm text-zinc-300">
-          <span className="font-semibold text-white">{shopName}</span> ya tiene 7 días de prueba gratis en
-          Mendoshop.
-        </p>
-
-        <p className="rounded-xl border border-zinc-700/80 bg-zinc-900/50 px-4 py-3 text-sm text-zinc-400">
-          Tu link público:{' '}
-          <span className="break-all font-medium text-brand">/tienda/{shopSlug}</span>
-        </p>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link href="/dashboard" className="btn-primary px-6 py-3">
-            Ir al panel de mi tienda
-          </Link>
-          <a
-            href={vitrinaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-secondary-outline px-6 py-3 text-center"
-          >
-            Ver mi vitrina
-          </a>
-        </div>
-
-        <p className="text-xs text-zinc-500">
-          Desde el panel podés cargar productos, cambiar colores y compartir tu link en redes.
+      <RegistrationHeader
+        title={`${shopName} ya está creada`}
+        subtitle="Tenés 7 días de prueba gratis. Quedan dos pasos para empezar a vender."
+      />
+      <div className="registration-card-body">
+        <ol className="space-y-3 text-sm">
+          <li className="flex gap-3">
+            <span className="step-progress__dot" aria-hidden>1</span>
+            <span>
+              <span className="block font-semibold text-zinc-100">Elegí el diseño</span>
+              <span className="text-zinc-400">Colores y portada listos para tu rubro.</span>
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <span className="step-progress__dot" aria-hidden>2</span>
+            <span>
+              <span className="block font-semibold text-zinc-100">Cargá tu primer producto</span>
+              <span className="text-zinc-400">Con una foto, un nombre y el precio alcanza.</span>
+            </span>
+          </li>
+        </ol>
+        <Link href={ONBOARDING_PATH} className="btn-primary w-full">
+          Elegir el diseño
+        </Link>
+        <p className="break-all text-center text-sm text-zinc-500">
+          Tu link: <span className="font-medium text-zinc-300">/tienda/{shopSlug}</span>
         </p>
       </div>
     </RegistrationCard>

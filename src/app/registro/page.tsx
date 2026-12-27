@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { RegisterForm } from '@/components/auth-forms'
+import { RegisterForm } from '@/components/register-form'
 import { CompleteRegistrationForm } from '@/components/complete-registration-form'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { SiteHeader } from '@/components/site-header'

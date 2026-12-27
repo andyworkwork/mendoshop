@@ -6,6 +6,7 @@ import { ShopPlanGrantNotices } from '@/components/shop-plan-grant-notices'
 import { requireDashboardShop } from '@/lib/dashboard'
 import { fetchUnseenPlanGrants, markPlanGrantsSeen } from '@/lib/plan-grants'
 import { isTemplateOnboardingDoneFromCookie } from '@/lib/first-steps'
+import { isDesignChosen, ONBOARDING_PATH } from '@/lib/onboarding'
 import { planHasViewCount, planLabel } from '@/lib/plans'
 import { createClient } from '@/lib/supabase/server'
 import { fetchCategoriesWithNested, countProducts } from '@/lib/fetch-catalog'
@@ -16,32 +17,46 @@ export default async function DashboardHomePage() {
   const shop = await requireDashboardShop()
   const supabase = await createClient()
   const cookieStore = await cookies()
-  const templateOnboardingDone = isTemplateOnboardingDoneFromCookie(cookieStore, shop.id)
+  const designChosen = isDesignChosen(
+    shop.theme.templateId,
+    isTemplateOnboardingDoneFromCookie(cookieStore, shop.id),
+  )
   const categories = await fetchCategoriesWithNested(supabase, shop.id, { includeInactive: true })
   const products = countProducts(categories)
   const whatsappReady = shop.whatsapp_e164.replace(/\D/g, '').length >= 10
   const setupSteps = [
     {
-      title: 'Elegí el diseño de tu tienda',
-      detail: 'Plantilla, portada y colores. Podés cambiarlo más adelante.',
-      href: '/dashboard/editar-tienda?open=appearance&first=1',
-      done: templateOnboardingDone,
+      title: 'Creá tu tienda',
+      detail: 'Tu link ya funciona.',
+      href: '/dashboard/settings',
+      done: true,
+      action: 'Ver datos',
+    },
+    {
+      title: 'Elegí el diseño',
+      detail: 'Colores y portada listos para tu rubro.',
+      href: `${ONBOARDING_PATH}?paso=diseno`,
+      done: designChosen,
       action: 'Elegir diseño',
     },
     {
-      title: 'Agregá tus productos',
-      detail: 'Creá una categoría y cargá al menos un producto.',
-      href: '/dashboard/catalog',
+      title: 'Cargá tu primer producto',
+      detail: 'Con una foto, un nombre y el precio alcanza.',
+      href: `${ONBOARDING_PATH}?paso=producto`,
       done: products > 0,
-      action: products > 0 ? 'Ver productos' : 'Cargar productos',
+      action: 'Cargar producto',
     },
-    {
-      title: 'Revisá dónde llegan los pedidos',
-      detail: 'Confirmá que el WhatsApp de contacto sea correcto.',
-      href: '/dashboard/settings',
-      done: whatsappReady,
-      action: whatsappReady ? 'Revisar contacto' : 'Configurar WhatsApp',
-    },
+    ...(whatsappReady
+      ? []
+      : [
+          {
+            title: 'Completá tu WhatsApp',
+            detail: 'Ahí te llegan los pedidos.',
+            href: '/dashboard/settings',
+            done: false,
+            action: 'Agregar WhatsApp',
+          },
+        ]),
   ]
   const setupDone = setupSteps.filter((step) => step.done).length
   const nextStep = setupSteps.find((step) => !step.done)
@@ -67,41 +82,43 @@ export default async function DashboardHomePage() {
         </a>
       </div>
 
-      <section className="card space-y-5" aria-labelledby="setup-guide-title">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {nextStep ? (
+        <section className="card space-y-5 sm:p-7" aria-labelledby="setup-guide-title">
           <div>
-            <p className="text-sm font-medium text-zinc-400">Guía rápida</p>
-            <h2 id="setup-guide-title" className="mt-1 text-xl font-bold">Prepará tu tienda a tu ritmo</h2>
-            <p className="mt-1 text-sm text-zinc-400">Podés volver a estos pasos cuando quieras.</p>
+            <h2 id="setup-guide-title" className="text-xl font-semibold">Terminá de preparar tu tienda</h2>
+            <p className="mt-1 text-sm text-zinc-400">{setupDone} de {setupSteps.length} pasos listos</p>
           </div>
-          <p className="text-sm font-medium text-zinc-300">{setupDone} de {setupSteps.length} pasos listos</p>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-valuenow={setupDone} aria-valuemin={0} aria-valuemax={setupSteps.length} aria-label="Progreso de configuración">
-          <div className="h-full rounded-full bg-brand" style={{ width: `${(setupDone / setupSteps.length) * 100}%` }} />
-        </div>
-        <ol className="grid gap-3 md:grid-cols-3">
-          {setupSteps.map((step, index) => (
-            <li key={step.title} className={`rounded-xl border p-4 ${step.done ? 'border-brand/30 bg-brand/5' : 'border-zinc-700 bg-zinc-900/40'}`}>
-              <div className="flex items-start gap-3">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.done ? 'bg-brand text-[#1a1a1a]' : 'bg-zinc-800 text-zinc-300'}`} aria-hidden="true">
+          <ol className="divide-y divide-zinc-800 border-y border-zinc-800">
+            {setupSteps.map((step, index) => (
+              <li key={step.title} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${step.done ? 'bg-brand text-[#1a1a1a]' : 'bg-zinc-800 text-zinc-300'}`} aria-hidden="true">
                   {step.done ? <CheckIcon className="h-4 w-4" /> : index + 1}
                 </span>
-                <div className="min-w-0">
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-sm text-zinc-400">{step.detail}</p>
-                  <Link href={step.href} className="mt-1 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
-                    {step.action} →
-                  </Link>
+                <div className="min-w-0 flex-1 basis-48">
+                  <h3 className="font-semibold">{step.title}{step.done && <span className="sr-only"> (listo)</span>}</h3>
+                  <p className="text-sm text-zinc-400">{step.detail}</p>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-4">
-          <p className="text-sm text-zinc-400">{nextStep ? `Siguiente sugerencia: ${nextStep.title.toLowerCase()}.` : '¡Ya está lista para compartir!'}</p>
-          <Link href="/dashboard/mis-redes" className="btn-primary text-sm">Compartir mi tienda →</Link>
-        </div>
-      </section>
+                {!step.done && (
+                  <Link href={step.href} className={`${step === nextStep ? 'btn-primary' : 'btn-neutral'} w-full sm:w-auto`}>
+                    {step.action}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : (
+        <section className="card flex flex-wrap items-center justify-between gap-4" aria-labelledby="share-title">
+          <div>
+            <h2 id="share-title" className="text-lg font-semibold">Tu tienda está lista para compartir</h2>
+            <p className="mt-1 text-sm text-zinc-400">Mandá el link a tus clientes o seguí sumando productos.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/dashboard/catalog" className="btn-neutral">Agregar productos</Link>
+            <Link href="/dashboard/mis-redes" className="btn-primary">Compartir mi tienda</Link>
+          </div>
+        </section>
+      )}
 
       <section aria-label="Resumen de la tienda">
         <h2 className="mb-3 text-lg font-semibold">Resumen</h2>

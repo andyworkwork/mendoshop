@@ -21,8 +21,8 @@ export function DashboardNextStepCta({
   return (
     <DashboardOnboardingStepCard
       stepLabel="Tu siguiente paso"
-      href="/dashboard/catalog"
-      buttonLabel="Creá categorías y subí productos →"
+      href="/dashboard/empezar?paso=producto"
+      buttonLabel="Cargá tu primer producto"
     />
   )
 }

@@ -8,7 +8,7 @@ import {
   sanitizeWhatsAppDigits,
 } from '@/lib/sanitize'
 import { SHOP_SLUG_TAKEN_MESSAGE } from '@/lib/shop-slug'
-import { pendingShopToUserMetadata, type PendingShopRegistration } from '@/lib/pending-registration'
+import type { PendingShopRegistration } from '@/lib/pending-registration'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { fetchUserShops } from '@/lib/shops'
@@ -79,7 +79,9 @@ export async function completeShopRegistration(
   if ('error' in slugCheck) return { error: slugCheck.error }
   if (!slugCheck.available) return { error: SHOP_SLUG_TAKEN_MESSAGE }
 
-  const { data: shop, error: shopErr } = await supabase
+  // El alta de la tienda y su dueño se hace desde el servidor.
+  const service = createServiceClient()
+  const { data: shop, error: shopErr } = await service
     .from('shops')
     .insert({
       slug: cleanSlug,
@@ -103,19 +105,14 @@ export async function completeShopRegistration(
     return { error: 'No pudimos crear la tienda. Probá de nuevo en unos minutos.' }
   }
 
-  const { error: memberErr } = await supabase.from('shop_members').insert({
+  const { error: memberErr } = await service.from('shop_members').insert({
     shop_id: shop.id,
     user_id: user.id,
     role: 'owner',
   })
 
   if (memberErr) {
-    try {
-      const service = createServiceClient()
-      await service.from('shops').delete().eq('id', shop.id)
-    } catch {
-      /* sin service role no se puede limpiar; el usuario puede reintentar con otro link */
-    }
+    await service.from('shops').delete().eq('id', shop.id)
     console.error(memberErr)
     return { error: 'No pudimos crear la tienda. Probá de nuevo en unos minutos.' }
   }
