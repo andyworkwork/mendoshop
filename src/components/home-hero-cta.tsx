@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { getSessionNavState } from '@/lib/session-nav'
+import type { SessionNavState } from '@/lib/session-nav'
 
-export async function HomeHeroCta() {
-  const { loggedIn, hasShop } = await getSessionNavState()
-
+export function HomeHeroCta({
+  loggedIn,
+  hasShop,
+}: Pick<SessionNavState, 'loggedIn' | 'hasShop'>) {
   if (loggedIn && hasShop) {
     return (
       <div className="home-hero-actions mt-8 flex w-full max-w-xl flex-wrap items-center gap-3">

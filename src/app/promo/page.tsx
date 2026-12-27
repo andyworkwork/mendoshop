@@ -32,10 +32,11 @@ export default async function PromoPage({ searchParams }: Props) {
 
       <main className="relative z-10 pb-28 sm:pb-24">
         {/* Hero */}
-        <section className="mx-auto max-w-5xl px-4 pb-12 pt-10 sm:pt-14">
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
+        <section className="awning mb-12">
+          <div className="mx-auto max-w-5xl px-4 pb-10 pt-12 sm:pt-16">
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.02] sm:text-6xl">
             Tu tienda online lista en minutos.{' '}
-            <span className="text-brand">Vendé por WhatsApp</span> con un catálogo profesional.
+            Vendé por WhatsApp con un catálogo profesional.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-zinc-400">
             Subí fotos, armá categorías y compartí un link en Instagram, TikTok o Facebook. Ideal para
@@ -62,16 +63,17 @@ export default async function PromoPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
         {/* Showcase */}
         <section className="py-12">
           <div className="mx-auto max-w-5xl px-4">
             <h2 className="text-3xl font-semibold">
-              Ejemplos reales de vitrinas
+              Una portada para cada rubro
             </h2>
             <p className="mt-2 max-w-xl text-zinc-400">
-              Plantillas para distintos rubros. Tu tienda puede verse así de prolija desde el día uno.
+              Elegís la que va con lo que vendés y después podés poner tu propia foto.
             </p>
             <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {PROMO_HERO_SHOWCASE.map((item) => (
@@ -142,7 +144,7 @@ export default async function PromoPage({ searchParams }: Props) {
                 return (
                   <figure
                     key={item.name}
-                    className="flex h-full flex-col rounded-xl bg-zinc-900 p-5"
+                    className="flex h-full flex-col rounded-2xl bg-[var(--tint)] p-5"
                   >
                     <div className="flex items-center gap-3">
                       <span
@@ -227,10 +229,10 @@ export default async function PromoPage({ searchParams }: Props) {
         </section>
 
         {/* Final CTA */}
-        <section className="mx-auto max-w-5xl px-4 pb-8">
-          <div className="rounded-2xl bg-zinc-800 p-8 sm:p-12">
-            <h2 className="text-3xl font-semibold">
-              Empezá hoy. Tu catálogo online te espera.
+        <section className="awning mb-14">
+          <div className="mx-auto max-w-5xl px-4 py-14">
+            <h2 className="text-3xl font-bold sm:text-4xl">
+              Empezá hoy con tu catálogo online
             </h2>
             <p className="mt-3 max-w-lg text-zinc-300">
               7 días gratis para probar Mendoshop con tu rubro real. Sin tarjeta, sin compromiso.

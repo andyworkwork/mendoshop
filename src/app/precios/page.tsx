@@ -14,7 +14,7 @@ export default function PreciosPage() {
         <SiteHeader />
       </div>
       <main className="relative z-10 mx-auto max-w-4xl px-4 py-12 pb-24">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Planes y precios</h1>
+        <h1 className="text-4xl font-bold sm:text-6xl">Planes y precios</h1>
         <p className="mt-4 max-w-xl text-lg text-zinc-400">
           Tu tienda online con catálogo, fotos y pedidos por WhatsApp. Empezá con 7 días gratis.
         </p>
@@ -23,7 +23,7 @@ export default function PreciosPage() {
           {(['basic', 'pro'] as const).map((key) => {
             const meta = CHECKOUT_PRODUCTS[key]
             return (
-              <article key={key} className={`card flex flex-col gap-5 sm:p-7 ${key === 'pro' ? 'border-brand/60' : ''}`}>
+              <article key={key} className={`card flex flex-col gap-5 sm:p-7 ${key === 'pro' ? 'border-brand bg-[var(--tint)]' : ''}`}>
                 <div>
                   <h2 className="text-xl font-semibold">{meta.name}</h2>
                   <p className="text-sm text-zinc-400">{meta.summary}</p>
@@ -48,7 +48,7 @@ export default function PreciosPage() {
           })}
         </div>
 
-        <section className="mt-8 space-y-2 border-l-2 border-brand pl-5">
+        <section className="mt-8 space-y-2">
           <h2 className="text-lg font-semibold">Prueba gratis</h2>
           <p className="max-w-prose text-zinc-400">
             {planLabel('free_trial')}: {PLAN_LIMITS.free_trial.maxProducts} productos, 7 días, 2 productos

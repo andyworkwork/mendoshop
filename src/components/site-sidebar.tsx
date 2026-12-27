@@ -45,7 +45,7 @@ export function SiteSidebar({
   if (pathname.startsWith('/dashboard') || (pathname.startsWith('/admin') && !adminPanel)) return null
 
   return (
-    <aside className="app-nav">
+    <aside className="app-nav app-nav--site">
       <div className="app-nav__brand">
         <MendoshopLogoLink size={40} priority />
         <div className="app-nav__brand-copy min-w-0">

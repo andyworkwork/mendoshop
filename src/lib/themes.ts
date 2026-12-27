@@ -83,7 +83,7 @@ export function isLightColor(hex: string | undefined | null): boolean {
 }
 
 /** Texto legible (tinta o blanco) sobre un color elegido por el comercio. */
-function readableTextOn(fill: string): string {
+export function readableTextOn(fill: string): string {
   return hexLuminance(fill) > 125 ? '#1a1a1a' : '#ffffff'
 }
 

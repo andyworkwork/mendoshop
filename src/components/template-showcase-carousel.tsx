@@ -152,12 +152,10 @@ export function TemplateShowcaseCarousel({ slides }: { slides: HomeCarouselSlide
                 aria-label={slide.caption}
                 aria-current={i === index ? 'true' : undefined}
                 onClick={() => goTo(i)}
-                className="group grid h-10 w-7 place-items-center"
+                className="grid h-10 w-7 place-items-center"
               >
                 <span
-                  className={`h-2 rounded-full transition-colors ${
-                    i === index ? 'w-6 bg-brand' : 'w-2 bg-zinc-500 group-hover:bg-zinc-300'
-                  }`}
+                  className={`carousel-dot ${i === index ? 'is-active' : ''}`}
                 />
               </button>
             ))}
