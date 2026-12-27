@@ -58,6 +58,14 @@ export function sanitizePlainTextOrNull(
   return value.length > 0 ? value : null
 }
 
+/** Mensaje para quien pone su correo como nombre de tienda: el nombre es público. */
+export const SHOP_NAME_IS_EMAIL_MESSAGE =
+  'El nombre de la tienda lo ve todo el mundo: poné el de tu negocio, no tu correo.'
+
+export function containsEmail(value: string): boolean {
+  return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
+}
+
 /** Descripciones con saltos de línea permitidos. */
 export function sanitizeMultilineText(input: string, maxLength: number): string {
   let value = normalizeNewlines(stripControlChars(input))

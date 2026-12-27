@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = await createClient()
   const shop = await fetchShopBySlug(supabase, slug)
   if (!shop) return { title: 'Carrito' }
-  return { ...shopMetadata(shop), title: `Carrito — ${shop.name}` }
+  return { ...shopMetadata(shop), title: `Carrito — ${shop.name}`, robots: { index: false } }
 }
 
 export default async function SharedCartPage({ params, searchParams }: Props) {

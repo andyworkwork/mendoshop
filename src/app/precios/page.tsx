@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { CheckIcon } from '@/components/check-icon'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
@@ -6,6 +7,13 @@ import { SiteFooter } from '@/components/site-footer'
 import { CHECKOUT_PRODUCTS } from '@/lib/plan-checkout'
 import { PLAN_LIMITS, planLabel } from '@/lib/plans'
 import { formatMoneyArs } from '@/lib/format'
+export const metadata = pageMetadata({
+  title: 'Planes y precios | Mendoshop',
+  description:
+    'Cuánto cuesta tener tu tienda online en Mendoshop: planes Básico y Pro por mes, y 7 días de prueba gratis sin tarjeta.',
+  path: '/precios',
+})
+
 export default function PreciosPage() {
   return (
     <div className="relative min-h-screen mendoshop-page-bg prices-page">

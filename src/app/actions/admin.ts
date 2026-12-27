@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { formatMoneyArs, slugify } from '@/lib/format'
 import {
   SANITIZE_LIMITS,
+  SHOP_NAME_IS_EMAIL_MESSAGE,
+  containsEmail,
   sanitizePlainText,
   sanitizePlainTextOrNull,
   sanitizeWhatsAppDigits,
@@ -54,6 +56,7 @@ export async function createShopForUser(input: {
   if (!shopName) {
     return { error: 'El nombre de la tienda no es válido.' }
   }
+  if (containsEmail(shopName)) return { error: SHOP_NAME_IS_EMAIL_MESSAGE }
   if (cleanSlug.length < 3) {
     return { error: 'El link de la tienda debe tener al menos 3 caracteres.' }
   }
