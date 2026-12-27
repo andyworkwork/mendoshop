@@ -1,3 +1,5 @@
+import { JsonLd } from '@/components/json-ld'
+import { pageMetadata, siteJsonLd } from '@/lib/seo'
 import Link from 'next/link'
 import { HomeHeroCta } from '@/components/home-hero-cta'
 import { HomeOrderSection } from '@/components/home-order-section'
@@ -12,6 +14,13 @@ import { buildHomeCarouselSlides } from '@/lib/home-carousel'
 import { fetchPublicDirectoryShops } from '@/lib/public-directory-shops'
 import { getSessionNavState } from '@/lib/session-nav'
 
+export const metadata = pageMetadata({
+  title: 'Mendoshop | Tiendas online de Mendoza',
+  description:
+    'Creá tu tienda online en minutos: catálogo con fotos, diseño a tu gusto y pedidos por WhatsApp. Probala 7 días gratis, sin tarjeta.',
+  path: '/',
+})
+
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
@@ -23,6 +32,7 @@ export default async function HomePage() {
 
   return (
     <div className="relative min-h-screen mendoshop-page-bg">
+      <JsonLd data={siteJsonLd()} />
       <MendoshopPageBackground />
       <div className="relative z-10">
         <SiteHeader />

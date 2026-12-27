@@ -9,6 +9,8 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
   SANITIZE_LIMITS,
+  SHOP_NAME_IS_EMAIL_MESSAGE,
+  containsEmail,
   sanitizeMultilineTextOrNull,
   sanitizePlainText,
   sanitizePlainTextOrNull,
@@ -47,6 +49,7 @@ export async function updateShopSettings(
   if (data.name != null) {
     const name = sanitizePlainText(data.name, SANITIZE_LIMITS.shopName)
     if (!name) return { error: 'El nombre de la tienda no es válido.' }
+    if (containsEmail(name)) return { error: SHOP_NAME_IS_EMAIL_MESSAGE }
     patch.name = name
   }
   if (data.description !== undefined) {

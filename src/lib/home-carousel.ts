@@ -12,6 +12,7 @@ import {
   type ResolvedTemplateShowcase,
 } from '@/lib/template-showcase-data'
 import { isShopSubscriptionActive } from '@/lib/plans'
+import { containsEmail } from '@/lib/sanitize'
 import { mapShopRow, resolveShopBannerUrl } from '@/lib/shops'
 import { getStoreTemplateOrDefault, STORE_TEMPLATES, type StoreTemplate } from '@/lib/store-templates'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -39,6 +40,11 @@ function productImageUrl(path: string | null | undefined): string | null {
   return getProductImageUrl(path, 'thumb')
 }
 
+/** En la portada solo se muestran productos con foto y precio. */
+function isPresentableProduct(product: ProductRow): boolean {
+  return Boolean(product.active && product.image_path && Number(product.price) > 0)
+}
+
 function pickShowcaseProducts(
   shop: ShopRow,
   products: ProductRow[],
@@ -47,26 +53,13 @@ function pickShowcaseProducts(
     publicOnly: true,
     max: maxFeaturedProductsForPlan(shop.plan),
   })
-  const pool = featured.length > 0 ? featured : products.filter((p) => p.image_path).slice(0, 2)
-  const picked = (pool.length > 0 ? pool : products).slice(0, 2)
+  const picked = (featured.length > 0 ? featured : products).slice(0, 2)
 
-  if (picked.length === 0) {
-    return [
-      { name: 'Producto destacado', price: 0, imageUrl: null },
-      { name: 'Ver catálogo', price: 0, imageUrl: null },
-    ]
-  }
-
-  const rows = picked.map((p) => ({
+  return picked.map((p) => ({
     name: p.name,
     price: Number(p.price),
     imageUrl: productImageUrl(p.image_path),
   }))
-
-  while (rows.length < 2) {
-    rows.push({ name: 'Producto', price: 0, imageUrl: null })
-  }
-  return rows
 }
 
 export function buildShowcaseFromShop(
@@ -186,7 +179,8 @@ export async function buildHomeCarouselSlides(): Promise<HomeCarouselSlide[]> {
       console.error(e)
       return []
     })
-    const products = flattenCatalogProducts(categories)
+    const products = flattenCatalogProducts(categories).filter(isPresentableProduct)
+    if (products.length === 0 || containsEmail(shop.name)) continue
     slides.push(shopSlide(shop, products))
   }
 

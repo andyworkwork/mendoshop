@@ -1,5 +1,6 @@
 'use client'
 
+import { SHOP_NAME_IS_EMAIL_MESSAGE, containsEmail } from '@/lib/sanitize'
 import { useState } from 'react'
 import { completeShopRegistration } from '@/app/actions/register'
 import { RegisterPendingEmail } from '@/components/register-pending-email'
@@ -77,6 +78,7 @@ export function RegisterForm({ referralSlug }: { referralSlug?: string | null })
   function stepError(): string | null {
     if (step === 0) {
       if (!shopName.trim()) return 'Ingresá el nombre de tu tienda.'
+      if (containsEmail(shopName)) return SHOP_NAME_IS_EMAIL_MESSAGE
       if (cleanSlug.length < 3) return 'El link debe tener al menos 3 caracteres.'
       if (slugTaken) return slugTakenMessage
       return null

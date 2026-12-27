@@ -17,16 +17,42 @@ function sortDirectoryShops(shops: ShopRow[], limit: number): ShopRow[] {
   return [...pro, ...rest].slice(0, limit)
 }
 
+/**
+ * Tiendas listas para mostrar: nombre que no sea un correo y al menos un producto
+ * activo con foto y precio. Las demás siguen funcionando con su link.
+ */
+function presentableShopsQuery(supabase: SupabaseClient, columns: string) {
+  const now = new Date().toISOString()
+  return supabase
+    .from('shops')
+    .select(`${columns}, products!inner(id)`)
+    .eq('active', true)
+    .or(`plan_until.is.null,plan_until.gt."${now}"`)
+    .not('name', 'ilike', '%_@_%._%')
+    .eq('products.active', true)
+    .gt('products.price', 0)
+    .not('products.image_path', 'is', null)
+    .limit(1, { referencedTable: 'products' })
+}
+
+/** Tiendas para el sitemap (hasta 1000, el máximo por consulta de Supabase). */
+export async function fetchSitemapShops(): Promise<{ slug: string; updated_at: string }[]> {
+  const { data, error } = await presentableShopsQuery(await createClient(), 'slug, updated_at')
+    .order('updated_at', { ascending: false })
+    .limit(1000)
+
+  if (error) {
+    console.error('fetchSitemapShops', error.message)
+    return []
+  }
+  return data as unknown as { slug: string; updated_at: string }[]
+}
+
 async function queryPublicDirectoryShops(
   supabase: SupabaseClient,
   limit: number,
 ): Promise<ShopRow[]> {
-  const now = new Date().toISOString()
-  const { data, error } = await supabase
-    .from('shops')
-    .select('*')
-    .eq('active', true)
-    .or(`plan_until.is.null,plan_until.gt."${now}"`)
+  const { data, error } = await presentableShopsQuery(supabase, '*')
     .order('featured', { ascending: false })
     .order('view_count', { ascending: false })
     .limit(Math.max(limit * 3, limit))
@@ -37,7 +63,7 @@ async function queryPublicDirectoryShops(
   }
 
   return sortDirectoryShops(
-    (data ?? []).map((r) => mapShopRow(r as Record<string, unknown>)),
+    (data ?? []).map((r) => mapShopRow(r as unknown as Record<string, unknown>)),
     limit,
   )
 }

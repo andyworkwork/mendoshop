@@ -3,6 +3,8 @@
 import { slugify } from '@/lib/format'
 import {
   SANITIZE_LIMITS,
+  SHOP_NAME_IS_EMAIL_MESSAGE,
+  containsEmail,
   sanitizePlainText,
   sanitizePlainTextOrNull,
   sanitizeWhatsAppDigits,
@@ -71,6 +73,7 @@ export async function completeShopRegistration(
   if (!shopName) {
     return { error: 'Ingresá el nombre de tu negocio.' }
   }
+  if (containsEmail(shopName)) return { error: SHOP_NAME_IS_EMAIL_MESSAGE }
 
   const trialEnd = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
   const ref = input.referralSlug?.trim() ? slugify(input.referralSlug.trim()) : null

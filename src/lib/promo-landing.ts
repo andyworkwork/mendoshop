@@ -19,50 +19,6 @@ export const PROMO_TRUST_POINTS = [
   `${PLAN_LIMITS.free_trial.maxProducts} productos en la prueba`,
 ] as const
 
-/** Testimonios de ejemplo para la landing promocional. */
-export const PROMO_TESTIMONIALS = [
-  {
-    name: 'Camila R.',
-    rubro: 'Indumentaria',
-    city: 'Mendoza',
-    quote:
-      'Me gusta porque tiene varias cosas para personalizar mi propia tienda: colores, plantilla y categorías. En un rato ya tenía algo presentable.',
-    rating: 4.5,
-  },
-  {
-    name: 'Lucas M.',
-    rubro: 'Accesorios de celular',
-    city: 'Godoy Cruz',
-    quote:
-      'Antes mandaba fotos sueltas por WhatsApp. Ahora mando un link y el cliente elige solo. Se ve mucho más profesional.',
-    rating: 4,
-  },
-  {
-    name: 'Sofía T.',
-    rubro: 'Manicura y belleza',
-    city: 'Las Heras',
-    quote:
-      'La prueba de 7 días me alcanzó para cargar servicios y precios. Mis clientas entendieron al toque cómo pedir.',
-    rating: 4.5,
-  },
-  {
-    name: 'Diego P.',
-    rubro: 'Alimentos para mascotas',
-    city: 'Guaymallén',
-    quote:
-      'No soy de tecnología y lo pude armar yo. Subí fotos, puse categorías y listo. El pedido cae directo al WhatsApp.',
-    rating: 4,
-  },
-  {
-    name: 'Valentina L.',
-    rubro: 'Plantas y jardinería',
-    city: 'Mendoza',
-    quote:
-      'Lo mejor es que no necesité diseñador. Elegí una plantilla, cambié los colores y ya tenía mi vitrina para Instagram.',
-    rating: 4.5,
-  },
-] as const
-
 export const PROMO_FAQ = [
   {
     q: '¿Necesito tarjeta de crédito para empezar?',

@@ -4,13 +4,12 @@ import { CheckIcon } from '@/components/check-icon'
 import { Suspense } from 'react'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { PromoCtaButtons } from '@/components/promo-cta-buttons'
-import { PromoStarRating } from '@/components/promo-star-rating'
 import { PromoStickyCta } from '@/components/promo-sticky-cta'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { formatMoneyArs } from '@/lib/format'
 import { PLAN_PRICES_ARS, planMarketingFeatures } from '@/lib/plans'
-import { PROMO_FAQ, PROMO_HERO_SHOWCASE, PROMO_TESTIMONIALS, PROMO_TRUST_POINTS } from '@/lib/promo-landing'
+import { PROMO_FAQ, PROMO_HERO_SHOWCASE, PROMO_TRUST_POINTS } from '@/lib/promo-landing'
 
 type Props = {
   searchParams: Promise<{
@@ -124,50 +123,6 @@ export default async function PromoPage({ searchParams }: Props) {
                 <p className="text-sm leading-relaxed text-zinc-400">{item.text}</p>
               </article>
             ))}
-          </div>
-        </section>
-
-        {/* Testimonials */}
-        <section className="py-14">
-          <div className="mx-auto max-w-5xl px-4">
-            <h2 className="text-3xl font-semibold">Lo que dicen quienes probaron Mendoshop</h2>
-            <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-              Emprendedores de Mendoza que armaron su catálogo y empezaron a vender por WhatsApp.
-            </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {PROMO_TESTIMONIALS.map((item) => {
-                const initials = item.name
-                  .split(' ')
-                  .map((part) => part[0])
-                  .join('')
-                  .slice(0, 2)
-                return (
-                  <figure
-                    key={item.name}
-                    className="flex h-full flex-col rounded-2xl bg-[var(--tint)] p-5"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/20 text-sm font-semibold text-brand"
-                        aria-hidden
-                      >
-                        {initials}
-                      </span>
-                      <figcaption>
-                        <p className="font-medium text-white">{item.name}</p>
-                        <p className="text-xs text-zinc-500">
-                          {item.rubro} · {item.city}
-                        </p>
-                      </figcaption>
-                    </div>
-                    <PromoStarRating rating={item.rating} />
-                    <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-zinc-300">
-                      &ldquo;{item.quote}&rdquo;
-                    </blockquote>
-                  </figure>
-                )
-              })}
-            </div>
           </div>
         </section>
 

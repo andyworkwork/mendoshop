@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo'
 import { redirect } from 'next/navigation'
 import { RegisterForm } from '@/components/register-form'
 import { CompleteRegistrationForm } from '@/components/complete-registration-form'
@@ -9,6 +10,13 @@ import { createClient } from '@/lib/supabase/server'
 import { fetchUserShops } from '@/lib/shops'
 
 type Props = { searchParams: Promise<{ ref?: string }> }
+
+export const metadata = pageMetadata({
+  title: 'Creá tu tienda online gratis | Mendoshop',
+  description:
+    'Abrí tu tienda en un par de minutos: elegís el nombre, cargás tu WhatsApp y empezás a mostrar tus productos. 7 días gratis.',
+  path: '/registro',
+})
 
 export default async function RegistroPage({ searchParams }: Props) {
   const { ref } = await searchParams

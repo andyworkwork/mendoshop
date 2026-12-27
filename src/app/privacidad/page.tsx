@@ -1,8 +1,16 @@
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { appBaseUrl } from '@/lib/app-url'
+
+export const metadata = pageMetadata({
+  title: 'Política de privacidad | Mendoshop',
+  description:
+    'Qué datos usa Mendoshop, para qué los usa y cómo contactarnos.',
+  path: '/privacidad',
+})
 
 export default function PrivacidadPage() {
   const contactUrl = `${appBaseUrl()}/`
