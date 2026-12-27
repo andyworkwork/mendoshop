@@ -21,6 +21,8 @@
   --brand-coral: #e53935;
   --brand-ink: #1a1a1a;
   --brand-white: #ffffff;
+  --logo-tile: var(--brand-orange);
+  --logo-mark: var(--brand-ink);
 
   --shop-primary: var(--brand-orange);
   --shop-on-primary: var(--brand-ink);
@@ -40,7 +42,7 @@
   --nav-w: 0px;
 }
 
-/* Tema oscuro (opcional): neutros cálidos, una sola familia de grises. */
+/* Tema oscuro (de noche, ver lib/color-mode.ts): neutros cálidos, una sola familia de grises. */
 html[data-theme='dark'] {
   color-scheme: dark;
   --page: #1b1916;
@@ -139,6 +141,8 @@ html:not([data-theme='dark']) {
 
 /* La vitrina de cada comercio tiene su propio tema: no hereda el de la plataforma. */
 .shop-scope {
+  --logo-tile: var(--brand-orange);
+  --logo-mark: var(--brand-ink);
   --brand-text: #f9a825;
   --brand-link: var(--brand-coral);
   --text: #fafafa;
@@ -214,6 +218,20 @@ summary {
   color: var(--brand-link);
 }
 
+.mendoshop-logo__tile {
+  fill: var(--logo-tile);
+}
+
+.mendoshop-logo__mark {
+  color: var(--logo-mark);
+}
+
+.mendoshop-wordmark {
+  font-family: var(--font-display);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
 .mendoshop-page-bg,
 .dashboard-page-bg {
   position: relative;
@@ -245,6 +263,8 @@ summary {
 }
 
 html:not([data-theme='dark']) .awning {
+  --logo-tile: #221d15;
+  --logo-mark: var(--brand-orange);
   --shop-primary: #221d15;
   --shop-on-primary: #ffffff;
   --text-muted: #4b3a17;
@@ -900,6 +920,25 @@ html:not([data-theme='dark']) .theme-toggle__moon {
     padding-inline: 0.5rem;
   }
 
+  /* El nombre de la marca queda a la vista aunque el riel esté cerrado. */
+  .app-nav--site:not(:has(.app-nav__disclosure[open])) .app-nav__brand {
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .app-nav--site:not(:has(.app-nav__disclosure[open])) .app-nav__brand-copy {
+    display: block;
+    max-width: 100%;
+  }
+
+  .app-nav--site:not(:has(.app-nav__disclosure[open])) .app-nav__shop-name {
+    font-size: 0.8125rem;
+  }
+
+  .app-nav--site:not(:has(.app-nav__disclosure[open])) .app-nav__caption {
+    display: none;
+  }
+
   .app-nav--site:not(:has(.app-nav__disclosure[open])) .app-nav__link {
     flex-direction: column;
     gap: 0.25rem;
@@ -986,6 +1025,29 @@ html:not([data-theme='dark']) .theme-toggle__moon {
   display: grid;
   align-items: center;
   gap: 2.5rem;
+}
+
+/* Marca en la portada */
+.home-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 1.75rem;
+}
+
+.home-brand__name {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.home-brand__tagline {
+  margin-top: 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 /* Pedido de ejemplo, con el mismo texto que arma el carrito. */

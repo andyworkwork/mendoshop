@@ -48,7 +48,7 @@ export function shopMetadata(shop: ShopRow): Metadata {
 
 export const SITE_METADATA: Metadata = {
   metadataBase: new URL(appBaseUrl()),
-  title: 'Mendoshop',
+  title: 'Mendoshop | Tiendas online de Mendoza',
   description:
     'Creá tu tienda online en minutos. Catálogo, fotos optimizadas, plantillas y pedidos por WhatsApp.',
   openGraph: {

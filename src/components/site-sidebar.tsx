@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { signOutAction } from '@/app/actions/shop'
-import { MendoshopLogoLink } from '@/components/mendoshop-logo'
+import { MendoshopLogoLink, MendoshopWordmark } from '@/components/mendoshop-logo'
 import { useCloseNavOnNavigate } from '@/hooks/use-close-nav-on-navigate'
 import { ThemeToggle } from '@/components/theme-toggle'
 
@@ -47,9 +47,10 @@ export function SiteSidebar({
   return (
     <aside className="app-nav app-nav--site">
       <div className="app-nav__brand">
-        <MendoshopLogoLink size={40} priority />
+        <MendoshopLogoLink size={40} />
         <div className="app-nav__brand-copy min-w-0">
-          <p title={shopName ?? undefined} className="app-nav__shop-name">{shopName ?? 'Mendoshop'}</p>
+          <p className="app-nav__shop-name"><MendoshopWordmark /></p>
+          {shopName && <p title={shopName} className="app-nav__caption truncate">{shopName}</p>}
         </div>
       </div>
 
