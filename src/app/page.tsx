@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { HomeHeroCta } from '@/components/home-hero-cta'
 import { HomeOrderSection } from '@/components/home-order-section'
 import { HomeRubrosSection } from '@/components/home-rubros-section'
+import { MendoshopLogo, MendoshopWordmark } from '@/components/mendoshop-logo'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { TemplateShowcaseCarousel } from '@/components/template-showcase-carousel'
 import { SiteHeader } from '@/components/site-header'
@@ -30,11 +31,20 @@ export default async function HomePage() {
         <section className="awning">
           <div className="home-hero-grid mx-auto max-w-6xl px-4 pb-8 pt-12 sm:pt-16 lg:pb-10 lg:pt-20">
             <div className="home-hero-copy">
+              <div className="home-brand">
+                <MendoshopLogo size={64} className="h-14 w-14 sm:h-16 sm:w-16" />
+                <div>
+                  <p className="home-brand__name">
+                    <MendoshopWordmark />
+                  </p>
+                  <p className="home-brand__tagline">Tiendas online de Mendoza</p>
+                </div>
+              </div>
               <div className="home-hero-title">
                 <h1>Tu tienda online en minutos</h1>
               </div>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-zinc-400">
-                Armá tu catálogo, elegí un diseño y recibí los pedidos por WhatsApp.
+                Con Mendoshop armás tu catálogo, elegís un diseño y recibís los pedidos por WhatsApp.
               </p>
               <HomeHeroCta loggedIn={session.loggedIn} hasShop={session.hasShop} />
               {!session.hasShop && (

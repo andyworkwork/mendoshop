@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { MendoshopLogo } from '@/components/mendoshop-logo'
 import { formatMoneyArs } from '@/lib/format'
 import type { ResolvedTemplateShowcase } from '@/lib/template-showcase-data'
 import { resolveTemplateShowcase } from '@/lib/template-showcase-data'
@@ -11,7 +11,6 @@ import {
 } from '@/lib/themes'
 import type { ShopTheme } from '@/types/shop'
 
-const LOGO_SRC = '/mendoshop-logo.png'
 
 export function TemplateShowcasePreview({
   template,
@@ -43,7 +42,7 @@ export function TemplateShowcasePreview({
         >
           <span className="template-showcase-menu" />
           <span className="template-showcase-brand">
-            <Image src={LOGO_SRC} alt="" width={18} height={18} className="rounded-sm object-cover" />
+            <MendoshopLogo size={18} />
             <span>
               <span className="text-brand">Mendo</span>
               <span className={isLight ? 'text-zinc-900' : 'text-white'}>shop</span>
