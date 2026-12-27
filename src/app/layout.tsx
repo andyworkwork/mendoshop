@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
+import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
 import Script from 'next/script'
 import { AppProviders } from './providers'
 import { SiteSidebar } from '@/components/site-sidebar'
@@ -15,6 +15,11 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+})
+
+const displayFont = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-display-face',
 })
 
 const productNameFont = Instrument_Serif({
@@ -35,7 +40,7 @@ export default async function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${productNameFont.variable} h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${displayFont.variable} ${productNameFont.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-full font-sans">
@@ -47,9 +52,9 @@ export default async function RootLayout({
               (() => {
                 const storageKey = 'mendoshop-color-mode'
                 try {
-                  document.documentElement.dataset.theme = localStorage.getItem(storageKey) === 'light' ? 'light' : 'dark'
+                  document.documentElement.dataset.theme = localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light'
                 } catch {
-                  document.documentElement.dataset.theme = 'dark'
+                  document.documentElement.dataset.theme = 'light'
                 }
 
                 document.addEventListener('click', (event) => {

@@ -1,6 +1,7 @@
-import { HeroFeatures } from '@/components/hero-features'
-import { HeroTypewriterTitle } from '@/components/hero-typewriter-title'
+import Link from 'next/link'
 import { HomeHeroCta } from '@/components/home-hero-cta'
+import { HomeOrderSection } from '@/components/home-order-section'
+import { HomeRubrosSection } from '@/components/home-rubros-section'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { TemplateShowcaseCarousel } from '@/components/template-showcase-carousel'
 import { SiteHeader } from '@/components/site-header'
@@ -8,12 +9,16 @@ import { ShopDirectory } from '@/components/shop-directory'
 import { SiteFooter } from '@/components/site-footer'
 import { buildHomeCarouselSlides } from '@/lib/home-carousel'
 import { fetchPublicDirectoryShops } from '@/lib/public-directory-shops'
+import { getSessionNavState } from '@/lib/session-nav'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const shops = await fetchPublicDirectoryShops(24)
-  const showcaseSlides = await buildHomeCarouselSlides()
+  const [shops, showcaseSlides, session] = await Promise.all([
+    fetchPublicDirectoryShops(24),
+    buildHomeCarouselSlides(),
+    getSessionNavState(),
+  ])
 
   return (
     <div className="relative min-h-screen mendoshop-page-bg">
@@ -21,47 +26,55 @@ export default async function HomePage() {
       <div className="relative z-10">
         <SiteHeader />
       </div>
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-20">
-        <section className="home-hero-grid py-10 sm:py-16 lg:py-20">
-          <div className="home-hero-copy">
-            <p className="home-hero-eyebrow">Tu negocio, listo para vender online</p>
-            <div className="home-hero-title">
-              <HeroTypewriterTitle />
+      <main className="relative z-10">
+        <section className="awning">
+          <div className="home-hero-grid mx-auto max-w-6xl px-4 pb-8 pt-12 sm:pt-16 lg:pb-10 lg:pt-20">
+            <div className="home-hero-copy">
+              <div className="home-hero-title">
+                <h1>Tu tienda online en minutos</h1>
+              </div>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-zinc-400">
+                Armá tu catálogo, elegí un diseño y recibí los pedidos por WhatsApp.
+              </p>
+              <HomeHeroCta loggedIn={session.loggedIn} hasShop={session.hasShop} />
+              {!session.hasShop && (
+                <p className="mt-4 text-sm font-medium text-zinc-400">7 días gratis, sin tarjeta.</p>
+              )}
             </div>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-zinc-400">
-              Armá tu catálogo, elegí un diseño y recibí pedidos por WhatsApp. Sin complicarte con una página desde cero.
-            </p>
-            <HomeHeroCta />
-            <div className="home-hero-proof">
-              <span>7 días gratis</span>
-              <span>Sin tarjeta</span>
-              <span>Tu link propio</span>
+            <div className="home-showcase-shell">
+              <TemplateShowcaseCarousel slides={showcaseSlides} />
             </div>
-          </div>
-          <div className="home-showcase-shell">
-            <p className="home-showcase-shell__header">Una tienda real, a tu estilo</p>
-            <TemplateShowcaseCarousel slides={showcaseSlides} />
           </div>
         </section>
 
-        <section className="home-features-section">
-          <div className="home-section-heading">
-            <p className="home-section-eyebrow">Todo en un mismo lugar</p>
-            <h2>Lo necesario para empezar a vender</h2>
-          </div>
-          <HeroFeatures />
-        </section>
+        <div className="mx-auto max-w-6xl space-y-24 px-4 pb-24 pt-24 sm:space-y-32 sm:pt-28">
+          <HomeOrderSection />
+          <HomeRubrosSection />
 
-        <section id="tiendas" className="home-directory-section mt-20 scroll-mt-24 sm:mt-28">
-          <div className="home-directory-heading">
-            <div>
-              <p className="home-section-eyebrow">Inspirate con otros emprendimientos</p>
-              <h2>Tiendas en Mendoshop</h2>
+          <section id="tiendas" className="scroll-mt-24">
+            <div className="home-directory-heading">
+              <h2 className="home-heading">Tiendas en Mendoshop</h2>
+              <p className="max-w-md leading-relaxed text-zinc-400">
+                Entrá a mirar cómo muestran sus productos otros negocios.
+              </p>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-zinc-400">Mirá cómo presentan sus productos otros negocios y encontrá ideas para tu propia tienda.</p>
-          </div>
-          <ShopDirectory shops={shops} />
-        </section>
+            <ShopDirectory shops={shops} />
+          </section>
+        </div>
+
+        {!session.hasShop && (
+          <section className="awning mb-14">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-14 sm:py-16">
+              <h2 className="home-heading max-w-xl">Empezá hoy con tu primer producto</h2>
+              <p className="max-w-lg text-lg text-zinc-400">
+                Con un nombre, un WhatsApp y una foto ya podés compartir tu tienda.
+              </p>
+              <Link href="/registro" className="btn-primary mt-6 self-start px-6 py-3">
+                Crear mi tienda gratis
+              </Link>
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </div>
