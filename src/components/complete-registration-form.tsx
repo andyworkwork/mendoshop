@@ -10,10 +10,9 @@ import { isPendingShopComplete } from '@/lib/pending-registration'
 import { SHOP_SLUG_TAKEN_MESSAGE } from '@/lib/shop-slug'
 import { slugify } from '@/lib/format'
 import { friendlyError } from '@/lib/friendly-error'
-import { RubroField } from '@/components/rubro-field'
+import { RubroChips } from '@/components/rubro-chips'
 import {
   RegistrationCard,
-  RegistrationFieldHint,
   RegistrationFooterLink,
   RegistrationHeader,
   RegistrationIconInput,
@@ -187,10 +186,7 @@ export function CompleteRegistrationForm({
                 </RegistrationIconInput>
               </div>
 
-              <label className="block space-y-1.5">
-                <RegistrationFieldHint>Rubro (opcional)</RegistrationFieldHint>
-                <RubroField value={rubro} onChange={setRubro} fieldId="complete-register-rubro" />
-              </label>
+              <RubroChips value={rubro} onChange={setRubro} fieldId="complete-register-rubro" />
             </>
           )}
 

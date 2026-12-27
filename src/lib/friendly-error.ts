@@ -1,7 +1,7 @@
 export const OFFLINE_MESSAGE = 'No pudimos conectarnos. Revisá tu conexión a internet y probá de nuevo.'
 
 const BY_CODE: Record<string, string> = {
-  invalid_credentials: 'El correo o la contraseña no coinciden.',
+  invalid_credentials: 'El usuario o la contraseña no coinciden.',
   email_not_confirmed: 'Todavía no confirmaste tu correo. Buscá el enlace que te enviamos.',
   user_already_exists: 'Ese email ya tiene cuenta. Entrá o recuperá tu contraseña.',
   email_exists: 'Ese email ya tiene cuenta. Entrá o recuperá tu contraseña.',

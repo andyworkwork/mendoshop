@@ -63,6 +63,54 @@ const MOCKS: Record<string, TemplateShowcaseMock> = {
       { name: 'Maceta cerámica', price: 8900 },
     ],
   },
+  comida: {
+    shopName: 'Sabor Casero',
+    tagline: 'Comidas del día',
+    products: [
+      { name: 'Hamburguesa completa', price: 9500 },
+      { name: 'Ensalada fresca', price: 7200 },
+    ],
+  },
+  panaderia: {
+    shopName: 'La Espiga',
+    tagline: 'Horneado todos los días',
+    products: [
+      { name: 'Docena de medialunas', price: 8400 },
+      { name: 'Pan de campo', price: 4200 },
+    ],
+  },
+  cosmetica: {
+    shopName: 'Piel & Color',
+    tagline: 'Maquillaje y cuidado',
+    products: [
+      { name: 'Labial mate', price: 9800 },
+      { name: 'Crema facial', price: 14500 },
+    ],
+  },
+  'hogar-y-deco': {
+    shopName: 'Casa Norte',
+    tagline: 'Detalles para tu casa',
+    products: [
+      { name: 'Florero de cerámica', price: 18000 },
+      { name: 'Vela aromática', price: 7500 },
+    ],
+  },
+  regalos: {
+    shopName: 'Con Moño',
+    tagline: 'Regalos para cada ocasión',
+    products: [
+      { name: 'Caja de regalo', price: 16500 },
+      { name: 'Taza personalizada', price: 8900 },
+    ],
+  },
+  servicios: {
+    shopName: 'Manos a la Obra',
+    tagline: 'Trabajos a domicilio',
+    products: [
+      { name: 'Visita y presupuesto', price: 12000 },
+      { name: 'Instalación básica', price: 25000 },
+    ],
+  },
   ropa: {
     shopName: 'Moda Urbana',
     tagline: 'Nueva temporada',

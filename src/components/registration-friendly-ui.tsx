@@ -42,18 +42,21 @@ export function RegistrationIconInput({
   icon,
   label,
   hint,
+  wideIcon = false,
   children,
 }: {
   icon: ReactNode
   label: string
   hint?: string
+  /** Para prefijos de texto como +54 9. */
+  wideIcon?: boolean
   children: ReactNode
 }) {
   return (
     <label className="block space-y-1.5">
-      <RegistrationFieldHint>{label}</RegistrationFieldHint>
+      <span className="text-sm font-medium text-zinc-200">{label}</span>
       <div className="registration-input-wrap">
-        <span className="registration-input-icon" aria-hidden>
+        <span className={`registration-input-icon ${wideIcon ? 'registration-input-icon--wide' : ''}`} aria-hidden={!wideIcon}>
           {icon}
         </span>
         {children}

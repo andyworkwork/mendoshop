@@ -27,20 +27,17 @@ export const THEME_TEMPLATES: ThemeTemplate[] = [
   })),
   {
     id: 'minimal',
-    name: 'Mendoshop (marca)',
-    description: 'Logo Mendoshop y paleta de marca',
+    name: 'Mendoshop',
+    description: 'Neutra, para cualquier rubro',
     bannerSrc: '/mendoshop-logo.png',
     defaults: {
       templateId: 'minimal',
       primary: '#f9a825',
-      accent: '#e53935',
+      accent: '#a3271f',
       productFrame: '#ffffff',
       titleColor: '#1a1a1a',
-      background: 'gradient',
-      backgroundColors: {
-        gradientTop: '#f9a825',
-        gradientBottom: '#27272a',
-      },
+      background: 'light',
+      backgroundColors: { light: '#f7f5f1' },
     },
   },
 ]

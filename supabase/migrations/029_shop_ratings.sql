@@ -28,3 +28,4 @@ create policy shop_ratings_update_own on public.shop_ratings
   with check (user_id = auth.uid());
 
 grant select, insert, update on public.shop_ratings to authenticated;
+grant select on public.shop_ratings to service_role;

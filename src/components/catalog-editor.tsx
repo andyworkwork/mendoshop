@@ -1,17 +1,16 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/browser'
 import { revalidateStorefront } from '@/app/actions/shop'
-import { compressImageForUpload } from '@/lib/image-compress'
 import { formatMoneyArs } from '@/lib/format'
 import { countProducts } from '@/lib/fetch-catalog'
 import { friendlyError } from '@/lib/friendly-error'
-import { parsePriceArs, PRICE_HELP } from '@/lib/parse-price'
-import { PricePreview } from '@/components/price-preview'
+import { QuickProductForm, type SavedProduct } from '@/components/quick-product-form'
+import { starterForTemplate, templateIdForRubro } from '@/lib/onboarding'
 import { PLAN_LIMITS } from '@/lib/plans'
-import { getProductImageUrl, pathsToRemove, productImagePaths } from '@/lib/product-images'
-import { SHOP_IMAGES_CACHE_CONTROL } from '@/lib/storage-cache'
+import { getProductImageUrl, pathsToRemove } from '@/lib/product-images'
+import { uploadProductPhoto } from '@/lib/product-upload'
 import { CategoryIconPicker } from '@/components/category-icon-picker'
 import { SettingsCollapsible } from '@/components/settings-collapsible'
 import { ProductBasicsEditorDialog } from '@/components/product-basics-editor-dialog'
@@ -50,9 +49,11 @@ export function CatalogEditor({
   const [newCategoryName, setNewCategoryName] = useState('')
   const [editingCategory, setEditingCategory] = useState<{ id: string; name: string } | null>(null)
   const [pendingDeleteCategoryId, setPendingDeleteCategoryId] = useState<string | null>(null)
-  const [addProductCategoryId, setAddProductCategoryId] = useState<string | null>(null)
-  const [newProductName, setNewProductName] = useState('')
-  const [newProductPrice, setNewProductPrice] = useState('')
+  /** Formulario de alta abierto; `categoryId` viene elegido si se abrió desde una categoría. */
+  const [addingProduct, setAddingProduct] = useState<{ categoryId?: string } | null>(() =>
+    countProducts(initial) === 0 ? {} : null,
+  )
+  const [notice, setNotice] = useState<string | null>(null)
   const [detailsEditor, setDetailsEditor] = useState<{
     productId: string
     productName: string
@@ -67,6 +68,7 @@ export function CatalogEditor({
   const [basicsError, setBasicsError] = useState<string | null>(null)
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<string>>(() => new Set())
   const [imageRevisions, setImageRevisions] = useState<Record<string, number>>({})
+  const productFormRef = useRef<HTMLElement>(null)
   const sb = createClient()
   const limits = PLAN_LIMITS[shop.plan]
   const productCount = countProducts(categories)
@@ -135,53 +137,18 @@ export function CatalogEditor({
       return
     }
     await removeProductImages(sb, shop.id, products)
-    if (addProductCategoryId === categoryId) {
-      setAddProductCategoryId(null)
-      setNewProductName('')
-      setNewProductPrice('')
-    }
+    setAddingProduct(null)
     await publishCatalog()
   }
 
-  async function addProduct(categoryId: string, nameInput?: string, priceInput?: string) {
-    if (productCount >= limits.maxProducts) {
-      setCatalogError(`Tu plan permite hasta ${limits.maxProducts} productos.`)
-      return
-    }
-    const name = sanitizePlainText(nameInput ?? '', SANITIZE_LIMITS.productName)
-    if (!name) {
-      setCatalogError('Ingresá el nombre del producto.')
-      return
-    }
-
-    const price = parsePriceArs(priceInput ?? '')
-    if (price == null) {
-      setCatalogError(PRICE_HELP)
-      return
-    }
-
-    setBusy(true)
-    setCatalogError(null)
-    const { error } = await sb.from('products').insert({
-      shop_id: shop.id,
-      category_id: categoryId,
-      name,
-      price,
-      stock_quantity: 1,
-      active: true,
-      sort_order: 0,
-    })
-    setBusy(false)
-    if (error) {
-      setCatalogError(friendlyError(error, SAVE_ERROR))
-      return
-    }
-    if (nameInput != null) {
-      setAddProductCategoryId(null)
-      setNewProductName('')
-      setNewProductPrice('')
-    }
+  async function onProductSaved(saved: SavedProduct) {
+    setAddingProduct(null)
+    setExpandedCategoryIds((prev) => new Set(prev).add(saved.categoryId))
+    setNotice(`“${saved.name}” ya está en tu tienda.`)
     await publishCatalog()
+    if (saved.photoFailed) {
+      setCatalogError('El producto se guardó, pero la foto no se pudo subir. Probá agregarla desde la lista.')
+    }
   }
 
   async function uploadProductImage(productId: string, file: File | null) {
@@ -189,39 +156,7 @@ export function CatalogEditor({
     setBusy(true)
     setCatalogError(null)
     try {
-      const { data: existing } = await sb
-        .from('products')
-        .select('image_path')
-        .eq('id', productId)
-        .maybeSingle()
-
-      const { main, thumb } = productImagePaths(shop.id, productId)
-
-      // La foto anterior se reemplaza recién cuando la nueva ya está lista para subir.
-      const [mainFile, thumbFile] = await Promise.all([
-        compressImageForUpload(file, 'main'),
-        compressImageForUpload(file, 'thumb'),
-      ])
-
-      const uploadOpts = {
-        upsert: true,
-        contentType: 'image/webp',
-        cacheControl: SHOP_IMAGES_CACHE_CONTROL,
-      } as const
-
-      const { error: upMain } = await sb.storage.from('shop-images').upload(main, mainFile, uploadOpts)
-      if (upMain) throw upMain
-      const { error: upThumb } = await sb.storage.from('shop-images').upload(thumb, thumbFile, uploadOpts)
-      if (upThumb) throw upThumb
-
-      const { error: dbErr } = await sb.from('products').update({ image_path: main }).eq('id', productId)
-      if (dbErr) throw dbErr
-
-      const obsolete = pathsToRemove(shop.id, productId, existing?.image_path ?? null).filter(
-        (path) => path !== main && path !== thumb,
-      )
-      if (obsolete.length > 0) await sb.storage.from('shop-images').remove(obsolete)
-
+      await uploadProductPhoto(sb, shop.id, productId, file)
       setImageRevisions((prev) => ({ ...prev, [productId]: Date.now() }))
     } catch (e) {
       setCatalogError(friendlyError(e, 'No pudimos subir la foto. Probá de nuevo o con otra imagen.'))
@@ -230,6 +165,13 @@ export function CatalogEditor({
     }
     setBusy(false)
     await publishCatalog()
+  }
+
+  function openProductForm(categoryId?: string) {
+    setCatalogError(null)
+    setNotice(null)
+    setAddingProduct({ categoryId })
+    requestAnimationFrame(() => productFormRef.current?.scrollIntoView({ block: 'start' }))
   }
 
   function toggleCategoryExpanded(categoryId: string) {
@@ -382,11 +324,46 @@ export function CatalogEditor({
           type="button"
           disabled={busy}
           onClick={() => setShowAddCategoryForm((prev) => !prev)}
-          className="btn-primary text-sm"
+          className="btn-neutral ml-auto"
         >
           + Categoría
         </button>
+        {!addingProduct && (
+          <button type="button" disabled={busy} onClick={() => openProductForm()} className="btn-primary">
+            + Agregar producto
+          </button>
+        )}
       </div>
+
+      {notice && (
+        <p role="status" className="text-sm font-medium text-emerald-400">
+          {notice}
+        </p>
+      )}
+
+      {addingProduct && (
+        <section ref={productFormRef} className="card scroll-mt-20 space-y-5 sm:p-6" aria-labelledby="add-product-title">
+          <h2 id="add-product-title" className="text-lg font-semibold">
+            {productCount === 0 ? 'Cargá tu primer producto' : 'Nuevo producto'}
+          </h2>
+          <QuickProductForm
+            key={addingProduct.categoryId ?? 'general'}
+            shop={shop}
+            categories={categories}
+            productCount={productCount}
+            suggestion={starterForTemplate(templateIdForRubro(shop.category_label) ?? shop.theme.templateId)}
+            initialCategoryId={addingProduct.categoryId}
+            onSaved={onProductSaved}
+            secondaryAction={
+              productCount > 0 ? (
+                <button type="button" className="btn-neutral" onClick={() => setAddingProduct(null)}>
+                  Cancelar
+                </button>
+              ) : undefined
+            }
+          />
+        </section>
+      )}
 
       {catalogError && (
         <p className="text-sm text-red-400" role="alert">
@@ -434,10 +411,6 @@ export function CatalogEditor({
         </form>
       )}
 
-      {categories.length === 0 && (
-        <p className="text-zinc-500">Empezá creando una categoría (ej. Ropa, Accesorios, Comida).</p>
-      )}
-
       {categories.map((cat) => {
         const expanded = expandedCategoryIds.has(cat.id)
         return (
@@ -473,12 +446,7 @@ export function CatalogEditor({
                     type="button"
                     disabled={busy}
                     className="btn-neutral btn-sm"
-                    onClick={() => {
-                      setCatalogError(null)
-                      setAddProductCategoryId((prev) => (prev === cat.id ? null : cat.id))
-                      setNewProductName('')
-                      setNewProductPrice('')
-                    }}
+                    onClick={() => openProductForm(cat.id)}
                   >
                     + Producto
                   </button>
@@ -557,62 +525,7 @@ export function CatalogEditor({
                   />
                 </SettingsCollapsible>
 
-                {addProductCategoryId === cat.id && (
-                  <form
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 space-y-3"
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      void addProduct(cat.id, newProductName, newProductPrice)
-                    }}
-                  >
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block space-y-1">
-                        <span className="text-xs text-zinc-400">Nombre del producto</span>
-                        <input
-                          type="text"
-                          maxLength={SANITIZE_LIMITS.productName}
-                          disabled={busy}
-                          value={newProductName}
-                          onChange={(e) => setNewProductName(e.target.value)}
-                          placeholder="Ej. Remera básica"
-                          className="input"
-                        />
-                      </label>
-                      <label className="block space-y-1">
-                        <span className="text-xs text-zinc-400">Precio</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          disabled={busy}
-                          value={newProductPrice}
-                          onChange={(e) => setNewProductPrice(e.target.value)}
-                          placeholder="8.500"
-                          className="input"
-                        />
-                        <PricePreview value={newProductPrice} />
-                      </label>
-                    </div>
-                    <div className="flex gap-2">
-                      <button type="submit" disabled={busy} className="btn-primary text-sm">
-                        {busy ? 'Guardando…' : 'Guardar producto'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => {
-                          setAddProductCategoryId(null)
-                          setNewProductName('')
-                          setNewProductPrice('')
-                        }}
-                        className="btn-neutral"
-                      >
-                        Cancelar
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {cat.products.length === 0 && addProductCategoryId !== cat.id && (
+                {cat.products.length === 0 && (
                   <p className="text-xs text-zinc-500">Sin productos. Usá + Producto para cargar el primero.</p>
                 )}
 
