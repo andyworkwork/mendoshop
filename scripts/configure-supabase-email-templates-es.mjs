@@ -13,17 +13,21 @@ const REF =
 const BRAND = 'Mendoshop'
 const FOOTER = `<p style="color:#888;font-size:12px;">Si no reconocés esta acción, ignorá este correo.</p>`
 
+/**
+ * Confirmación y contraseña usan token_hash para que el enlace funcione en cualquier dispositivo;
+ * ConfirmationURL solo sirve en el navegador donde se pidió el correo.
+ */
 const TEMPLATES = {
   mailer_subjects_confirmation: `Confirmá tu cuenta en ${BRAND}`,
   mailer_templates_confirmation_content: `<h2>Confirmá tu cuenta en ${BRAND}</h2>
 <p>Hacé clic en el enlace para verificar tu correo y terminar de crear tu tienda online:</p>
-<p><a href="{{ .ConfirmationURL }}">Confirmar mi correo</a></p>
+<p><a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=email&next=/registro/completar">Confirmar mi correo</a></p>
 <p>Si no creaste una cuenta en ${BRAND}, podés ignorar este mensaje.</p>`,
 
   mailer_subjects_recovery: `Restablecer contraseña — ${BRAND}`,
   mailer_templates_recovery_content: `<h2>Restablecer contraseña</h2>
 <p>Recibimos un pedido para cambiar la contraseña de tu cuenta en ${BRAND}. Usá este enlace:</p>
-<p><a href="{{ .ConfirmationURL }}">Elegir nueva contraseña</a></p>
+<p><a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/actualizar-contrasena">Elegir nueva contraseña</a></p>
 <p>Si no lo pediste, ignorá este correo.</p>`,
 
   mailer_subjects_magic_link: `Tu enlace para entrar — ${BRAND}`,
