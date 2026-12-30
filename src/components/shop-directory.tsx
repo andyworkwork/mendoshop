@@ -13,6 +13,8 @@ import { matchesTerms, searchTerms, type ProductSearchResult } from '@/lib/searc
 import { readableTextOn } from '@/lib/themes'
 import type { ShopDirectoryEntry } from '@/lib/public-directory-shops'
 
+/** Tiendas a la vista al entrar; las demás (y sus fotos) se cargan al desplegarlas. */
+const MAIN_COUNT = 3
 const PAGE_SIZE = 24
 const SEARCH_DELAY_MS = 300
 
@@ -20,7 +22,7 @@ type SearchState = { key: string; products: ProductSearchResult[]; failed: boole
 
 export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
   const [query, setQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [visibleCount, setVisibleCount] = useState(MAIN_COUNT)
   const [result, setResult] = useState<SearchState | null>(null)
 
   const terms = useMemo(() => searchTerms(query), [query])
@@ -77,7 +79,7 @@ export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
-            setVisibleCount(PAGE_SIZE)
+            setVisibleCount(searchTerms(e.target.value).length > 0 ? PAGE_SIZE : MAIN_COUNT)
           }}
           maxLength={80}
           placeholder="Buscar productos o tiendas"
@@ -101,13 +103,13 @@ export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
       )}
 
       {searching && matches.length > 0 && <h3 className="mb-4 text-xl font-semibold">Tiendas</h3>}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {matches.slice(0, visibleCount).map((shop) => <ShopDirectoryCard key={shop.id} shop={shop} />)}
       </div>
       {matches.length > visibleCount && (
         <div className="mt-8 text-center">
-          <button type="button" className="btn-neutral" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
-            Ver más tiendas
+          <button type="button" className="btn-neutral" onClick={() => setVisibleCount((n) => (n < PAGE_SIZE ? PAGE_SIZE : n + PAGE_SIZE))}>
+            Ver más tiendas ({matches.length - visibleCount})
           </button>
         </div>
       )}
