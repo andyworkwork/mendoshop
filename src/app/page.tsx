@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { HomeHeroCta } from '@/components/home-hero-cta'
 import { HomeOrderSection } from '@/components/home-order-section'
 import { HomeRubrosSection } from '@/components/home-rubros-section'
+import { HomeVideoSection } from '@/components/home-video-section'
 import { MendoshopLogo, MendoshopWordmark } from '@/components/mendoshop-logo'
 import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { TemplateShowcaseCarousel } from '@/components/template-showcase-carousel'
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
   const [shops, showcaseSlides, session] = await Promise.all([
-    fetchPublicDirectoryShops(24),
+    fetchPublicDirectoryShops(),
     buildHomeCarouselSlides(),
     getSessionNavState(),
   ])
@@ -75,11 +76,13 @@ export default async function HomePage() {
             <div className="home-directory-heading">
               <h2 className="home-heading">Tiendas en Mendoshop</h2>
               <p className="max-w-md leading-relaxed text-zinc-400">
-                Entrá a mirar cómo muestran sus productos otros negocios.
+                Buscá un producto o una tienda, o entrá a mirar qué venden.
               </p>
             </div>
             <ShopDirectory shops={shops} />
           </section>
+
+          <HomeVideoSection />
         </div>
 
         {!session.hasShop && (

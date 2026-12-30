@@ -17,6 +17,13 @@ export function resolveShopBannerUrl(shop: ShopRow): string | null {
   return templateBannerSrc(shop.theme.templateId)
 }
 
+/** Hay tiendas creadas con el correo como nombre: no se publica, se usa el link. */
+export function publicShopName(shop: Pick<ShopRow, 'name' | 'slug'>): string {
+  if (!/\S@\S+\.\S/.test(shop.name)) return shop.name
+  const words = shop.slug.replace(/-/g, ' ')
+  return words.charAt(0).toLocaleUpperCase('es-AR') + words.slice(1)
+}
+
 export function mapShopRow(raw: Record<string, unknown>): ShopRow {
   return {
     id: String(raw.id),

@@ -37,6 +37,8 @@ type Props = {
   shop: ShopRow
   categories: CategoryRow[]
   mode?: 'public' | 'edit'
+  /** Producto que se muestra abierto al entrar. */
+  initialProductId?: string
   onOpenBannerEditor?: () => void
   onOpenAppearanceEditor?: () => void
   onOpenFeaturedEditor?: () => void
@@ -61,6 +63,7 @@ export function Storefront({
   shop,
   categories,
   mode = 'public',
+  initialProductId,
   onOpenBannerEditor,
   onOpenAppearanceEditor,
   onOpenFeaturedEditor,
@@ -75,7 +78,9 @@ export function Storefront({
   })
   const [productViewMode, setProductViewMode] = useState<ProductViewMode>('category')
   const [priceVisibleCount, setPriceVisibleCount] = useState(PRICE_PAGE_SIZE)
-  const [detailProduct, setDetailProduct] = useState<FlatProduct | null>(null)
+  const [detailProduct, setDetailProduct] = useState<FlatProduct | null>(
+    () => (initialProductId && flattenProducts(categories).find((p) => p.id === initialProductId)) || null,
+  )
 
   useEffect(() => {
     if (isEdit) {
