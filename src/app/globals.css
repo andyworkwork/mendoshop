@@ -1143,6 +1143,66 @@ html:not([data-theme='dark']) .theme-toggle__moon {
   }
 }
 
+/* Video de la home: vertical, 9:16 */
+.home-video {
+  display: block;
+  width: min(100%, 22rem);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-card);
+}
+
+/* Buscador del directorio */
+.directory-search {
+  position: relative;
+  max-width: 36rem;
+  margin-bottom: 1.5rem;
+}
+
+.directory-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.directory-search .directory-search__input {
+  padding-left: 2.875rem;
+}
+
+.product-result {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 180ms var(--ease-out);
+}
+
+.product-result:hover {
+  box-shadow: var(--shadow-float);
+}
+
+.product-result__media {
+  aspect-ratio: 1;
+  background-color: var(--surface-raised);
+}
+
+.product-result__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Directorio de tiendas */
 .shop-profile-card {
   display: flex;

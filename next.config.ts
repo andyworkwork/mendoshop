@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: import.meta.dirname,
   },
+  async headers() {
+    return [
+      {
+        // Queda un año en el navegador: si cambia un video, hay que cambiarle el nombre (-v2, -v3…).
+        source: '/video/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ]
+  },
   images: {
     deviceSizes: [640, 750, 828, 1080, 1200, 1536, 1920, 2048],
     qualities: [75, 85, 92],

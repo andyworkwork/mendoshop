@@ -1,15 +1,62 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { saveShopRating } from '@/app/actions/ratings'
+import { formatMoneyArs } from '@/lib/format'
+import { imageFocusStyle } from '@/lib/image-focus'
+import { getProductImageUrl } from '@/lib/product-images'
 import { getPublicUrlFromPath } from '@/lib/publicUrl'
 import { getShopBannerDisplayUrl } from '@/lib/shop-banner'
 import { templateBannerSrc } from '@/lib/store-templates'
+import { matchesTerms, searchTerms, type ProductSearchResult } from '@/lib/search'
 import { readableTextOn } from '@/lib/themes'
 import type { ShopDirectoryEntry } from '@/lib/public-directory-shops'
 
+const PAGE_SIZE = 24
+const SEARCH_DELAY_MS = 300
+
+type SearchState = { key: string; products: ProductSearchResult[]; failed: boolean }
+
 export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
+  const [query, setQuery] = useState('')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [result, setResult] = useState<SearchState | null>(null)
+
+  const terms = useMemo(() => searchTerms(query), [query])
+  const key = terms.join(' ')
+  const searching = key.length > 0
+  const loading = searching && result?.key !== key
+  const products = searching && !loading ? (result?.products ?? []) : []
+  const failed = searching && !loading && Boolean(result?.failed)
+
+  const matches = useMemo(
+    () =>
+      terms.length === 0
+        ? shops
+        : shops.filter((s) => matchesTerms([s.name, s.category_label, s.description].join(' '), terms)),
+    [shops, terms],
+  )
+
+  useEffect(() => {
+    if (!key) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/buscar?q=${encodeURIComponent(key)}`, { signal: controller.signal })
+        if (!res.ok) throw new Error(String(res.status))
+        const data = (await res.json()) as { products: ProductSearchResult[] }
+        setResult({ key, products: data.products, failed: false })
+      } catch {
+        if (!controller.signal.aborted) setResult({ key, products: [], failed: true })
+      }
+    }, SEARCH_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [key])
+
   if (shops.length === 0) {
     return (
       <div className="card py-12 text-center">
@@ -21,9 +68,78 @@ export function ShopDirectory({ shops }: { shops: ShopDirectoryEntry[] }) {
   }
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {shops.map((shop) => <ShopDirectoryCard key={shop.id} shop={shop} />)}
+    <div>
+      <form role="search" className="directory-search" onSubmit={(e) => e.preventDefault()}>
+        <svg className="directory-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <input
+          type="search"
+          className="input directory-search__input"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setVisibleCount(PAGE_SIZE)
+          }}
+          maxLength={80}
+          placeholder="Buscar productos o tiendas"
+          aria-label="Buscar productos o tiendas"
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </form>
+
+      <p role="status" className={searching ? 'mb-6 text-zinc-400' : 'sr-only'}>
+        {searching && searchSummary({ loading, failed, products: products.length, shops: matches.length })}
+      </p>
+
+      {products.length > 0 && (
+        <div className="mb-12">
+          <h3 className="mb-4 text-xl font-semibold">Productos</h3>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {products.map((p) => <ProductResultCard key={p.id} product={p} />)}
+          </ul>
+        </div>
+      )}
+
+      {searching && matches.length > 0 && <h3 className="mb-4 text-xl font-semibold">Tiendas</h3>}
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {matches.slice(0, visibleCount).map((shop) => <ShopDirectoryCard key={shop.id} shop={shop} />)}
+      </div>
+      {matches.length > visibleCount && (
+        <div className="mt-8 text-center">
+          <button type="button" className="btn-neutral" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
+            Ver más tiendas
+          </button>
+        </div>
+      )}
     </div>
+  )
+}
+
+function searchSummary({ loading, failed, products, shops }: { loading: boolean; failed: boolean; products: number; shops: number }) {
+  if (loading) return 'Buscando…'
+  if (failed) return 'No pudimos buscar productos. Probá de nuevo en un momento.'
+  if (products + shops === 0) return 'No encontramos nada con esa búsqueda. Probá con otra palabra.'
+  return `${products} ${products === 1 ? 'producto' : 'productos'} y ${shops} ${shops === 1 ? 'tienda' : 'tiendas'}`
+}
+
+function ProductResultCard({ product: p }: { product: ProductSearchResult }) {
+  const img = getProductImageUrl(p.image_path, 'thumb', p.updated_at)
+  return (
+    <li>
+      <Link href={`/tienda/${p.shop_slug}?producto=${p.id}`} prefetch={false} className="product-result">
+        <div className="product-result__media">
+          {img && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={img} alt="" loading="lazy" style={imageFocusStyle({ x: p.image_focus_x, y: p.image_focus_y })} />
+          )}
+        </div>
+        <div className="p-3">
+          <p className="font-semibold leading-snug">{p.name}</p>
+          {p.price > 0 && <p className="mt-1 tabular-nums">{formatMoneyArs(p.price)}</p>}
+          <p className="mt-1 text-sm text-zinc-400">{p.shop_name}</p>
+        </div>
+      </Link>
+    </li>
   )
 }
 

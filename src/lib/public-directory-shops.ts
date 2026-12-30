@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { mapShopRow } from '@/lib/shops'
+import { mapShopRow, publicShopName } from '@/lib/shops'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import type { ShopRow } from '@/types/shop'
@@ -11,11 +11,8 @@ export type ShopDirectoryEntry = ShopRow & {
   viewer_authenticated?: boolean
 }
 
-function sortDirectoryShops(shops: ShopRow[], limit: number): ShopRow[] {
-  const pro = shops.filter((s) => s.plan === 'pro')
-  const rest = shops.filter((s) => s.plan !== 'pro')
-  return [...pro, ...rest].slice(0, limit)
-}
+/** Máximo de filas por consulta de Supabase. */
+const MAX_DIRECTORY_SHOPS = 1000
 
 /**
  * Tiendas listas para mostrar: nombre que no sea un correo y al menos un producto
@@ -48,31 +45,53 @@ export async function fetchSitemapShops(): Promise<{ slug: string; updated_at: s
   return data as unknown as { slug: string; updated_at: string }[]
 }
 
-async function queryPublicDirectoryShops(
-  supabase: SupabaseClient,
-  limit: number,
-): Promise<ShopRow[]> {
-  const { data, error } = await presentableShopsQuery(supabase, '*')
+/**
+ * Todas las tiendas activas con plan vigente, por relevancia: destacadas en el admin,
+ * con algún producto completo (foto y precio), plan Pro y más visitas.
+ */
+async function queryPublicDirectoryShops(supabase: SupabaseClient): Promise<ShopRow[]> {
+  const now = new Date().toISOString()
+  const { data, error } = await supabase
+    .from('shops')
+    .select('*, products(id)')
+    .eq('active', true)
+    .or(`plan_until.is.null,plan_until.gt."${now}"`)
+    .eq('products.active', true)
+    .gt('products.price', 0)
+    .not('products.image_path', 'is', null)
+    .limit(1, { referencedTable: 'products' })
     .order('featured', { ascending: false })
     .order('view_count', { ascending: false })
-    .limit(Math.max(limit * 3, limit))
+    .limit(MAX_DIRECTORY_SHOPS)
 
   if (error) {
     console.error('queryPublicDirectoryShops', error.message)
     return []
   }
 
-  return sortDirectoryShops(
-    (data ?? []).map((r) => mapShopRow(r as unknown as Record<string, unknown>)),
-    limit,
-  )
+  return (data ?? [])
+    .map((row) => {
+      const shop = mapShopRow(row as Record<string, unknown>)
+      return {
+        shop: { ...shop, name: publicShopName(shop) },
+        ready: ((row.products as unknown[] | null) ?? []).length > 0,
+      }
+    })
+    .sort(
+      (a, b) =>
+        Number(b.shop.featured) - Number(a.shop.featured) ||
+        Number(b.ready) - Number(a.ready) ||
+        Number(b.shop.plan === 'pro') - Number(a.shop.plan === 'pro') ||
+        b.shop.view_count - a.shop.view_count,
+    )
+    .map(({ shop }) => shop)
 }
 
 /** Tiendas visibles en el directorio público (RLS shops_public_read; visitantes sin login). */
-export async function fetchPublicDirectoryShops(limit = 24): Promise<ShopDirectoryEntry[]> {
+export async function fetchPublicDirectoryShops(): Promise<ShopDirectoryEntry[]> {
   const supabase = await createClient()
-  const publicRows = await queryPublicDirectoryShops(supabase, limit)
-  const shops = publicRows.length > 0 ? publicRows : await getDirectoryFallback(limit)
+  const publicRows = await queryPublicDirectoryShops(supabase)
+  const shops = publicRows.length > 0 ? publicRows : await getDirectoryFallback()
   if (shops.length === 0) return shops
 
   const { data: userResult } = await supabase.auth.getUser()
@@ -80,9 +99,8 @@ export async function fetchPublicDirectoryShops(limit = 24): Promise<ShopDirecto
   if (!serviceKey) return shops.map((shop) => ({ ...shop, viewer_authenticated: Boolean(userResult.user) }))
 
   const service = createServiceClient()
-  const ids = shops.map((shop) => shop.id)
   const { data: ratingRows, error: ratingError } = await service
-    .from('shop_ratings').select('shop_id, rating').in('shop_id', ids)
+    .from('shop_ratings').select('shop_id, rating')
   if (ratingError) {
     // The migration may not have been applied yet; keep the public directory usable.
     if (!ratingError.message.includes('shop_ratings')) console.error('fetchPublicDirectoryRatings', ratingError.message)
@@ -99,7 +117,7 @@ export async function fetchPublicDirectoryShops(limit = 24): Promise<ShopDirecto
 
   let ownRatings: Record<string, number> = {}
   if (userResult.user) {
-    const { data, error } = await supabase.from('shop_ratings').select('shop_id, rating').eq('user_id', userResult.user.id).in('shop_id', ids)
+    const { data, error } = await supabase.from('shop_ratings').select('shop_id, rating').eq('user_id', userResult.user.id)
     if (!error) ownRatings = Object.fromEntries((data ?? []).map((row) => [row.shop_id, Number(row.rating)]))
   }
 
@@ -109,8 +127,8 @@ export async function fetchPublicDirectoryShops(limit = 24): Promise<ShopDirecto
   })
 }
 
-async function getDirectoryFallback(limit: number): Promise<ShopRow[]> {
+async function getDirectoryFallback(): Promise<ShopRow[]> {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   if (!serviceKey) return []
-  return queryPublicDirectoryShops(createServiceClient(), limit)
+  return queryPublicDirectoryShops(createServiceClient())
 }

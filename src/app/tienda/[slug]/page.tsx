@@ -9,13 +9,17 @@ import { JsonLd } from '@/components/json-ld'
 import { shopJsonLd } from '@/lib/seo'
 import { Storefront } from '@/components/storefront'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = {
+  params: Promise<{ slug: string }>
+  /** `?producto=id` abre ese producto (lo usa el buscador de la home). */
+  searchParams: Promise<{ producto?: string | string[] }>
+}
 
 /** Caché hasta que el dueño guarda cambios (revalidatePath en panel). */
 export const revalidate = false
 
-export default async function ShopPage({ params }: Props) {
-  const { slug } = await params
+export default async function ShopPage({ params, searchParams }: Props) {
+  const [{ slug }, { producto }] = await Promise.all([params, searchParams])
   const supabase = await createClient()
   const shop = await fetchShopBySlug(supabase, slug)
 
@@ -31,7 +35,11 @@ export default async function ShopPage({ params }: Props) {
   return (
     <>
       <JsonLd data={shopJsonLd(shop, categories)} />
-      <Storefront shop={shop} categories={categories} />
+      <Storefront
+        shop={shop}
+        categories={categories}
+        initialProductId={typeof producto === 'string' ? producto : undefined}
+      />
     </>
   )
 }
