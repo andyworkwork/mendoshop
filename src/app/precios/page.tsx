@@ -5,6 +5,7 @@ import { MendoshopPageBackground } from '@/components/mendoshop-page-background'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { CHECKOUT_PRODUCTS } from '@/lib/plan-checkout'
+import { marketingServiceWhatsAppUrl } from '@/lib/platform-contact'
 import { PLAN_LIMITS, planLabel } from '@/lib/plans'
 import { formatMoneyArs } from '@/lib/format'
 export const metadata = pageMetadata({
@@ -55,6 +56,40 @@ export default function PreciosPage() {
             )
           })}
         </div>
+
+        <section
+          id="redes-y-video"
+          className="card mt-6 grid scroll-mt-24 gap-6 sm:p-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10"
+        >
+          <div>
+            <h2 className="text-2xl font-semibold">¿Querés llevar tu negocio al siguiente nivel?</h2>
+            <p className="mt-2 max-w-prose text-zinc-400">
+              Te ayudamos a vender más con redes sociales y video marketing. Contanos qué vendés y armamos una
+              propuesta para tu negocio.
+            </p>
+            <ul className="mt-4 space-y-2.5 text-zinc-300">
+              {['Contenido para tus redes sociales', 'Videos animados para promocionar tu negocio'].map((f) => (
+                <li key={f} className="flex gap-2">
+                  <CheckIcon />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-3">
+            <a
+              href={marketingServiceWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp px-6 py-3"
+            >
+              Consultar por WhatsApp
+            </a>
+            <Link href="/#por-que-vender" className="btn-neutral">
+              Ver un video de ejemplo
+            </Link>
+          </div>
+        </section>
 
         <section className="mt-8 space-y-2">
           <h2 className="text-lg font-semibold">Prueba gratis</h2>
