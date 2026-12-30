@@ -33,10 +33,12 @@ export function supportWhatsAppUrl(shop: Pick<ShopRow, 'name' | 'plan' | 'plan_u
 }
 
 /** Consulta por redes sociales y videos (servicio aparte de los planes, sin precio publicado). */
-export function marketingServiceWhatsAppUrl(): string {
+export function marketingServiceWhatsAppUrl(planName?: string): string {
   return buildWhatsAppUrl(
     MENDOSHOP_SUPPORT_WHATSAPP,
-    'Hola! Vi Mendoshop y quiero impulsar mi negocio con redes sociales y videos. ¿Me contás cómo trabajan?',
+    planName
+      ? `Hola! Vi Mendoshop y me interesa el plan *${planName}*. ¿Me contás cómo trabajan?`
+      : 'Hola! Vi Mendoshop y quiero impulsar mi negocio con redes sociales y videos. ¿Me contás cómo trabajan?',
   )
 }
 

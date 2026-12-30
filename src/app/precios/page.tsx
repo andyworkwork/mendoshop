@@ -88,6 +88,9 @@ export default function PreciosPage() {
             <Link href="/#por-que-vender" className="btn-neutral">
               Ver un video de ejemplo
             </Link>
+            <Link href="/redes-y-video" className="btn-neutral">
+              Saber más
+            </Link>
           </div>
         </section>
 
